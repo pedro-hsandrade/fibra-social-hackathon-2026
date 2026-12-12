@@ -88,6 +88,11 @@
   .summary { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
   .stat { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:.55rem .85rem; display:flex; align-items:baseline; gap:.5rem; }
   .stat b { font-size:1.45rem; line-height:1; } .stat span { color:var(--muted); font-size:.88rem; }
+  button.stat { font:inherit; color:var(--text); text-align:left; cursor:pointer; min-height:48px; width:100%; }
+  button.stat[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  button.stat[aria-pressed="true"] span { color:var(--text); font-weight:650; }
+  .filtro-ativo { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:.7rem 0 0; font-size:.9rem; }
+  .filtro-ativo button { font:inherit; font-size:.9rem; min-height:44px; padding:.2rem .85rem; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--accent); cursor:pointer; }
   .tabs { display:flex; gap:.5rem; margin:.9rem -.9rem .7rem; padding:0 .9rem .15rem; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
   .tabs::-webkit-scrollbar { display:none; }
   .tabs button { flex:none; font:inherit; font-size:.92rem; min-height:44px; padding:.35rem 1rem; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer; }
@@ -427,19 +432,34 @@
     function t(k, x, n) { return '<button type="button" data-aba="' + k + '" aria-pressed="' + (aba === k) + '">' + x + ' ' + n + '</button>'; }
     return '<div class="tabs" role="group" aria-label="Lista">' + t('rec', 'Recomendadas', nRec) + t('ac', 'Acompanhando', nAc) + t('desc', 'Descartadas', nDesc) + t('camp', 'Campanhas', nCamp) + '</div>';
   }
+  var filtro = null;
+  var FILTROS = {
+    ok:   { rot:'Atendem', fn:function (o) { return o.v === 'ok'; } },
+    acao: { rot:'Dependem de ação', fn:function (o) { return o.v === 'acao'; } },
+    nsei: { rot:'Não sei', fn:function (o) { return o.v === 'nsei'; } },
+    urg:  { rot:'Urgentes', fn:function (o) { return !!o.urgente; } },
+    docs: { rot:'Dependem de documentos a regularizar', fn:function (o) { return (o.acoes || []).some(function (k) { return !feitas[k]; }); } }
+  };
+  function aplicaFiltro(lista) { return filtro ? lista.filter(FILTROS[filtro].fn) : lista; }
   function resumo() {
     var c = contagem(), urg = OPS.filter(function (o) { return o.urgente; }).length;
-    return '<div class="summary"><div class="stat"><b>' + c.ok + '</b><span>atendem</span></div><div class="stat"><b>' + c.acao + '</b><span>dependem de ação</span></div><div class="stat"><b>' + c.nsei + '</b><span>não sei</span></div><div class="stat"><b>' + urg + '</b><span>urgentes</span></div><div class="stat"><b>' + Object.keys(ACOES).filter(function (k) { return !feitas[k]; }).length + '</b><span>documentos a regularizar</span></div></div>';
+    var nd = Object.keys(ACOES).filter(function (k) { return !feitas[k]; }).length;
+    function st(k, n, x) { return '<button type="button" class="stat" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><b>' + n + '</b><span>' + x + '</span></button>'; }
+    return '<div class="summary" role="group" aria-label="Filtrar por categoria">' + st('ok', c.ok, 'atendem') + st('acao', c.acao, 'dependem de ação') + st('nsei', c.nsei, 'não sei') + st('urg', urg, 'urgentes') + st('docs', nd, 'documentos a regularizar') + '</div>' +
+      (filtro ? '<div class="filtro-ativo" role="status"><span>Filtrando: <b>' + FILTROS[filtro].rot + '</b></span><button type="button" data-filtro="' + filtro + '">Limpar filtro</button></div>' : '');
   }
   function listaAba(sel) {
     var rec = ordenar(OPS.filter(function (o) { return o.v !== 'nao'; })), desc = ordenar(OPS.filter(function (o) { return o.v === 'nao'; }));
     var ac = ordenar(OPS.filter(function (o) { return tracked[o.id]; }));
+    var nRec = rec.length, nDesc = desc.length, nAc = ac.length;
+    rec = aplicaFiltro(rec); desc = aplicaFiltro(desc); ac = aplicaFiltro(ac);
+    var vazio = '<li class="card muted">Nenhuma oportunidade nesta lista com o filtro escolhido.</li>';
     var corpo;
-    if (aba === 'rec') corpo = rec.map(function (o) { return card(o, sel === o.id); }).join('') + '<li class="muted small" style="padding:.3rem .2rem">' + DUP.id + ' agrupada na ' + DUP.igual + ' (possível duplicata).</li>';
-    else if (aba === 'ac') corpo = ac.length ? ac.map(function (o) { return card(o, sel === o.id); }).join('') : '<li class="card muted">Toque em "Acompanhar" em uma oportunidade para vê-la aqui.</li>';
-    else if (aba === 'desc') corpo = desc.map(function (o) { return card(o, sel === o.id); }).join('');
+    if (aba === 'rec') corpo = (rec.length ? rec.map(function (o) { return card(o, sel === o.id); }).join('') : vazio) + (filtro ? '' : '<li class="muted small" style="padding:.3rem .2rem">' + DUP.id + ' agrupada na ' + DUP.igual + ' (possível duplicata).</li>');
+    else if (aba === 'ac') corpo = ac.length ? ac.map(function (o) { return card(o, sel === o.id); }).join('') : filtro && nAc ? vazio : '<li class="card muted">Toque em "Acompanhar" em uma oportunidade para vê-la aqui.</li>';
+    else if (aba === 'desc') corpo = desc.length ? desc.map(function (o) { return card(o, sel === o.id); }).join('') : vazio;
     else corpo = CAMP.map(function (c) { return '<li class="oppc"><div class="opp"><div class="right"><span class="badge b-nsei"><i aria-hidden="true">•</i>Campanha própria</span></div><div class="t">' + c.nome + '</div><div class="meta">' + c.fin + '</div><div class="when">Até ' + dm(c.prazo) + '</div></div></li>'; }).join('');
-    return abas(rec.length, desc.length, CAMP.length, ac.length) + '<ul class="opps">' + corpo + '</ul>';
+    return abas(nRec, nDesc, CAMP.length, nAc) + '<ul class="opps">' + corpo + '</ul>';
   }
   function hoje(sel) {
     var cur = sel ? byId(sel) : null;
@@ -587,6 +607,8 @@
     if (df) { delete feitas[df.getAttribute('data-desfazer')]; recalcular(); render(true); return; }
     var tr = ev.target.closest('[data-track]');
     if (tr) { var id = tr.getAttribute('data-track'); tracked[id] = !tracked[id]; render(true); return; }
+    var fl = ev.target.closest('[data-filtro]');
+    if (fl) { var f = fl.getAttribute('data-filtro'); filtro = filtro === f ? null : f; if (filtro && aba === 'camp') aba = 'rec'; render(true); return; }
     var ab = ev.target.closest('[data-aba]');
     if (ab) { aba = ab.getAttribute('data-aba'); render(true); }
   });
