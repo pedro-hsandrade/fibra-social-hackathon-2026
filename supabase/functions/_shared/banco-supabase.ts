@@ -46,7 +46,7 @@ export function criarBancoMudarStatus(db: SupabaseClient): BancoMudarStatus {
     async perfil(org) {
       const { data, error } = await db
         .from('perfil_osc')
-        .select('nome, natureza_juridica, publico_descricao, cidade, uf, regiao, ano_fundacao, idade_min, idade_max, areas, ods, registro_cmdca, orcamento_anual, capacidade_atendimento')
+        .select('nome, natureza_juridica, publico_descricao, cidade, uf, regiao, ano_fundacao, idade_min, idade_max, areas, ods, registro_cmdca, orcamento_anual, capacidade_atendimento, usar_ia')
         .eq('organizacao_id', org)
         .maybeSingle()
       if (error) falha('perfil', error)

@@ -3,7 +3,7 @@
 
 import type { PGlite } from '@electric-sql/pglite'
 import { readFileSync } from 'node:fs'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   gerarRascunhoDaProposta,
   lerEntradaRascunho,
@@ -284,5 +284,90 @@ describe('limites e isolamento', () => {
       for (const sql of chamadas) await expect(db.exec(`set role ${papel}; ${sql};`).finally(() => db.exec('reset role'))).rejects.toThrow(/permission denied/)
     }
     await expect(db.exec(`set role authenticated; select * from public.uso_ia;`).finally(() => db.exec('reset role'))).rejects.toThrow(/permission denied/)
+  })
+})
+
+describe('CA-57: dados sensíveis não saem do servidor', () => {
+  it('nenhum prompt enviado à IA leva nome, cidade, orçamento, financiador ou valores', async () => {
+    const perfilDb = await linha<{ nome: string; cidade: string; orcamento_anual: string }>('select nome, cidade, orcamento_anual from public.perfil_osc where organizacao_id = $1', [ORG])
+    await db.query(
+      `insert into public.atividades_orcamento (organizacao_id, proposta_id, nome, descricao, valor) values
+        ($1, $2, 'Reforço escolar', 'Aulas de reforço', 61234), ($1, $2, 'Oficinas de música', 'Oficinas semanais', 38766)`,
+      [ORG, ids.P01],
+    )
+    const valores = (await db.query<{ valor: string }>('select valor from public.atividades_orcamento where organizacao_id = $1', [ORG])).rows.map((r) => Number(r.valor))
+    expect(valores).toContain(61234)
+    const financiadores = (await db.query<{ financiador: string | null }>('select financiador from public.historico_projetos where organizacao_id = $1', [ORG])).rows
+    const r = await gerarRascunhoDaProposta(sessao, porProposta('P01'), deps())
+    expect(r.status).toBe(200)
+    expect(prompts.length).toBe(SECOES_COM_IA.length)
+    const nomeCurto = perfilDb.nome.replace(/\s*\(perfil sint[eé]tico\)\s*$/i, '')
+    for (const p of prompts) {
+      // O edital é informação pública (pode citar a cidade e valores do próprio edital): o teste olha só o que é da OSC.
+      const pacote = JSON.parse((p.usuario.split('<dados>')[1] ?? '').split('</dados>')[0]) as Record<string, unknown>
+      const dados = JSON.stringify({ ...pacote, oportunidade: null })
+      expect(p.usuario + p.sistema).not.toContain(nomeCurto)
+      expect(dados).not.toContain(perfilDb.cidade)
+      expect(dados).not.toContain(String(Number(perfilDb.orcamento_anual)))
+      for (const v of valores) if (v > 0) expect(dados).not.toContain(String(v))
+      for (const f of financiadores) if (f.financiador) expect(dados).not.toContain(f.financiador)
+      expect(dados).toContain('[NOME_OSC]')
+    }
+    await db.query('delete from public.atividades_orcamento where organizacao_id = $1', [ORG])
+  })
+
+  it('a IA escreve com os marcadores e o texto salvo traz o nome e a cidade verdadeiros', async () => {
+    const perfilDb = await linha<{ nome: string; cidade: string }>('select nome, cidade from public.perfil_osc where organizacao_id = $1', [ORG])
+    const nomeCurto = perfilDb.nome.replace(/\s*\(perfil sint[eé]tico\)\s*$/i, '')
+    const comMarcadores: GeradorDeTexto = async (prompt) => {
+      prompts.push(prompt)
+      return 'A [NOME_OSC], de [CIDADE], atua há 22 anos (perfil_osc).'
+    }
+    const r = await gerarRascunhoDaProposta(sessao, porProposta('P01', { secao: 'carta' }), deps({ gerarTexto: comMarcadores }))
+    expect(r.status).toBe(200)
+    const texto = (await salvo('P01')).rascunho.secoes.carta
+    expect(texto).toContain(nomeCurto)
+    expect(texto).toContain(perfilDb.cidade)
+    expect(texto).not.toContain('[NOME_OSC]')
+  })
+
+  it('a IA que cita o orçamento (que ela não recebeu) tem a seção trocada pelo modelo de texto', async () => {
+    const orc = Number((await linha<{ orcamento_anual: string }>('select orcamento_anual from public.perfil_osc where organizacao_id = $1', [ORG])).orcamento_anual)
+    const inventa: GeradorDeTexto = async () => `O orçamento anual da organização é de ${orc} reais.`
+    const r = await gerarRascunhoDaProposta(sessao, porProposta('P01', { secao: 'justificativa' }), deps({ gerarTexto: inventa }))
+    expect(r.status).toBe(200)
+    if (r.status !== 200) return
+    expect(r.corpo.secoes_ia).toEqual([])
+    expect(r.corpo.secoes_modelo).toHaveLength(1)
+    expect((await salvo('P01')).rascunho.secoes.justificativa).not.toContain(String(orc))
+  })
+})
+
+describe('interruptor "Usar IA" (RNF-09)', () => {
+  const ligar = (valor: boolean) => db.query('update public.perfil_osc set usar_ia = $1 where organizacao_id = $2', [valor, ORG])
+  afterEach(async () => { await ligar(true) })
+
+  it('vem ligado por padrão', async () => {
+    expect((await linha<{ usar_ia: boolean }>('select usar_ia from public.perfil_osc where organizacao_id = $1', [ORG])).usar_ia).toBe(true)
+  })
+
+  it('desligado: nenhuma chamada à IA, nenhum gasto do limite diário, rascunho pelo modelo de texto e status intacto', async () => {
+    await ligar(false)
+    const r = await gerarRascunhoDaProposta(sessao, porProposta('P01'), deps())
+    expect(r.status).toBe(200)
+    if (r.status !== 200) return
+    expect(prompts).toHaveLength(0)
+    expect(await contar('select count(*) as n from public.uso_ia')).toBe(0)
+    expect(r.corpo.secoes_ia).toEqual([])
+    expect(r.corpo.rascunho.semIA).toBe(true)
+    expect(r.corpo.rascunho.aviso).toBe(AVISO_SEM_IA)
+    expect(r.corpo.secoes_modelo.every((s) => s.motivo.includes('desligada'))).toBe(true)
+    expect(await statusDe('P01')).toBe('Em preparação')
+  })
+
+  it('só desliga a organização dona do perfil', async () => {
+    await db.exec(`insert into public.perfil_osc (organizacao_id, nome, cidade, uf, regiao, ano_fundacao, idade_min, idade_max, registro_cmdca) values ('${OUTRA_ORG}', 'Outra OSC', 'Olinda', 'PE', 'Nordeste', 2000, 6, 17, false) on conflict do nothing`)
+    await ligar(false)
+    expect((await linha<{ usar_ia: boolean }>('select usar_ia from public.perfil_osc where organizacao_id = $1', [OUTRA_ORG])).usar_ia).toBe(true)
   })
 })

@@ -50,6 +50,7 @@ export interface LinhaPerfil {
   registro_cmdca: boolean
   orcamento_anual: number | string | null
   capacidade_atendimento: number | null
+  usar_ia?: boolean // interruptor "Usar IA" (RNF-09); só false desliga
 }
 
 export interface LinhaDocumento {

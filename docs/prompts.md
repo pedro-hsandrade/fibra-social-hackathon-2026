@@ -162,3 +162,10 @@ Resultado: Edge Function gerar-rascunho (Claude claude-opus-5-5 + plano B por mo
 Mensagem do chat: "troca o modelo do rascunho para o Sonnet 5.5, VC TEM CERTEZA? DO SONNETE PRECISAMOS DE ALGO BARATO COMO O GEMINI E COM MUITO CONTEXTO"
 Resultado: o modelo passou a ser escolhido pelo segredo MODELO_IA (lista fixa: claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5), com padrão Haiku 5.5 (US$ 0,10 / 0,50 por milhão de tokens). Sonnet e Opus continuam a um segredo de distância. 4 testes novos.
 ```
+
+### #15 — Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57)
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:00
+```
+Mensagens do chat: "compara a main com a feat/backend" / "pode começar" / "segue com a correção" / "nao esquece dos prompts"
+Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensível na IA e o gerar-rascunho ainda enviava nome, cidade, orçamento e valores. Criado privacidade-ia.ts (pacote pseudonimizado com [NOME_OSC], [CIDADE], [UF]; recolocação dos marcadores; limpeza de CNPJ, e-mail, telefone e R$ no texto livre; sem financiador nem valores de projetos anteriores), verificação da resposta sem os valores da OSC, interruptor "Usar IA" (perfil_osc.usar_ia, migração 20261212120500) e 16 testes novos (CA-57). Total: 227 testes.
+```

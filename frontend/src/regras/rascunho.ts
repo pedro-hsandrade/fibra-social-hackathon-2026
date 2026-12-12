@@ -74,7 +74,7 @@ const vazio = (v: unknown) => v === null || v === undefined || String(v).trim() 
 const ou = (v: string | null | undefined, oQue: string) => (vazio(v) ? preencher(oQue) : (v as string).trim())
 const juntar = (itens: string[]) =>
   itens.length <= 1 ? (itens[0] ?? '') : `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`
-const nomeDaOsc = (n: string) => n.replace(/\s*\(perfil sint[eé]tico\)\s*$/i, '').trim()
+export const nomeDaOsc = (n: string) => n.replace(/\s*\(perfil sint[eé]tico\)\s*$/i, '').trim()
 
 function faixaDeIdade(min: number | null, max: number | null): string | null {
   if (min === null || max === null) return null

@@ -188,6 +188,7 @@ export async function gerarRascunhoDaProposta(
 
   if (comIA.length > 0) {
     if (entrada.semIA) motivoGeral = 'geração sem IA pedida'
+    else if (linhaPerfil.usar_ia === false) motivoGeral = 'a IA está desligada nas configurações da organização'
     else if (!deps.gerarTexto) motivoGeral = 'a IA não está configurada'
     else if (!(await banco.reservarGeracaoIA(org, hoje, deps.limiteDiario ?? 30))) motivoGeral = 'limite diário de gerações com IA atingido'
   }
