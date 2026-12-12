@@ -9,6 +9,8 @@ import type {
   LinhaProposta,
   RegistroEnvio,
 } from './mudar-status.ts'
+import type { BancoRascunho } from './gerar-rascunho.ts'
+import type { LinhaHistorico, LinhaIndicador } from './linhas.ts'
 import type { BancoResumo, LinhaOportunidadeResumo, MudancaDaSemana, PropostaResumo } from './resumo-semanal.ts'
 import type { BancoTelegram } from './telegram-webhook.ts'
 import type { BancoLembretes } from './enviar-lembretes.ts'
@@ -293,6 +295,57 @@ export function criarBancoResumo(db: SupabaseClient): BancoResumo {
       return ((hist ?? []) as { proposta_id: string; de: string; para: string; criado_em: string }[]).map(
         (m): MudancaDaSemana => ({ codigo: codigos.get(m.proposta_id) ?? '—', de: m.de, para: m.para, quando: m.criado_em.slice(0, 10) }),
       )
+    },
+  }
+}
+
+export function criarBancoRascunho(db: SupabaseClient): BancoRascunho {
+  const base = criarBancoMudarStatus(db)
+  return {
+    proposta: base.proposta,
+    oportunidade: base.oportunidade,
+    perfil: base.perfil,
+    documentos: base.documentos,
+    atividades: base.atividades,
+    async indicadores(org) {
+      const { data, error } = await db
+        .from('indicadores_atendimento')
+        .select('ano, programa, criancas_atendidas, frequencia_media_pct, melhora_desempenho_escolar_pct')
+        .eq('organizacao_id', org)
+        .order('ano')
+      if (error) falha('indicadores', error)
+      return (data ?? []) as LinhaIndicador[]
+    },
+    async historico(org) {
+      const { data, error } = await db
+        .from('historico_projetos')
+        .select('ano, projeto, financiador, valor_brl, resultado, criancas_atendidas')
+        .eq('organizacao_id', org)
+        .order('ano')
+      if (error) falha('historico', error)
+      return (data ?? []) as LinhaHistorico[]
+    },
+    async criarOuObterProposta(org, oportunidadeId, titulo, usuarioId) {
+      const { data, error } = await db.rpc('criar_proposta_para_rascunho', {
+        p_organizacao: org,
+        p_oportunidade: oportunidadeId,
+        p_titulo: titulo,
+        p_usuario: usuarioId,
+      })
+      if (error) falha('criarOuObterProposta', error)
+      const l = ((data ?? []) as { o_id: string; o_codigo: string; o_criada: boolean }[])[0]
+      if (!l) throw new Error('banco(criarOuObterProposta): sem retorno')
+      return { id: l.o_id, codigo: l.o_codigo, criada: l.o_criada }
+    },
+    async reservarGeracaoIA(org, dia, limite) {
+      const { data, error } = await db.rpc('reservar_geracao_ia', { p_organizacao: org, p_dia: dia, p_limite: limite })
+      if (error) falha('reservarGeracaoIA', error)
+      return data === true
+    },
+    async salvarRascunho(org, propostaId, rascunho, semIA) {
+      const { data, error } = await db.rpc('salvar_rascunho', { p_organizacao: org, p_proposta: propostaId, p_rascunho: rascunho, p_sem_ia: semIA })
+      if (error) falha('salvarRascunho', error)
+      return data === true
     },
   }
 }

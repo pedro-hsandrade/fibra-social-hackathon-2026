@@ -1,6 +1,7 @@
 // Linhas do banco (snake_case) -> tipos do módulo de regras. As funções usam as MESMAS regras da tela.
 
 import type { Abrangencia, Documento, Oportunidade, PerfilOsc, Prazo } from '../../../frontend/src/regras/tipos.ts'
+import type { IndicadorAtendimento, ProjetoAnterior } from '../../../frontend/src/regras/normalizacao.ts'
 import type { ItemEvidencia } from '../../../frontend/src/regras/evidencias.ts'
 import type { Atividade } from '../../../frontend/src/regras/orcamento.ts'
 import { normalizar } from '../../../frontend/src/regras/utils.ts'
@@ -161,4 +162,39 @@ export const evidenciaDe = (l: LinhaEvidencia): ItemEvidencia => ({
   obrigatorio: l.obrigatorio,
   coletado: l.coletado,
   observacao: l.observacao,
+})
+
+export interface LinhaIndicador {
+  ano: number
+  programa: string
+  criancas_atendidas: number | null
+  frequencia_media_pct: number | string | null
+  melhora_desempenho_escolar_pct: number | string | null
+}
+
+export interface LinhaHistorico {
+  ano: number
+  projeto: string
+  financiador: string | null
+  valor_brl: number | string | null
+  resultado: string | null
+  criancas_atendidas: number | null
+}
+
+// Vazio no banco vira null ("sem dado"), nunca zero.
+export const indicadorDe = (l: LinhaIndicador): IndicadorAtendimento => ({
+  ano: l.ano,
+  programa: l.programa,
+  criancasAtendidas: num(l.criancas_atendidas),
+  frequenciaMediaPct: num(l.frequencia_media_pct),
+  melhoraDesempenhoEscolarPct: num(l.melhora_desempenho_escolar_pct),
+})
+
+export const projetoDe = (l: LinhaHistorico): ProjetoAnterior => ({
+  ano: l.ano,
+  projeto: l.projeto,
+  financiador: l.financiador,
+  valorBrl: num(l.valor_brl),
+  resultado: l.resultado,
+  criancasAtendidas: num(l.criancas_atendidas),
 })

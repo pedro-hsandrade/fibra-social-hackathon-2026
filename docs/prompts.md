@@ -148,3 +148,10 @@ Resultado: núcleo testável em supabase/functions/_shared, funções do banco (
 Mensagens do chat: "faz o commit e manda pra feat/backend" / "segue com telegram-webhook e resumo semanal"
 Resultado: 3 funções novas (a conectar-telegram foi acrescentada porque o webhook precisa do código gerado no app), 3 funções de banco para o vínculo e 27 testes novos. Os testes pegaram um erro de SQL (coluna ambígua) antes de qualquer deploy.
 ```
+
+### #13 — gerar-rascunho com o Claude
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 12:50
+```
+Mensagens do chat: "faz o commit e manda pra feat/backend" / "usa o claude pro rascunho"
+Resultado: Edge Function gerar-rascunho (Claude claude-opus-5-5 + plano B por modelo de texto), limite diário de gerações, 3 funções de banco e 21 testes. A decisão do provedor de IA fica registrada aqui: Claude (Anthropic).
+```

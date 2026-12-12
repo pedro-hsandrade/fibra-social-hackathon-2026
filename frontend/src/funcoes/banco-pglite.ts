@@ -4,6 +4,7 @@
 import { PGlite } from '@electric-sql/pglite'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import type { BancoRascunho } from '../../../supabase/functions/_shared/gerar-rascunho.ts'
 import type { BancoResumo } from '../../../supabase/functions/_shared/resumo-semanal.ts'
 import type { BancoTelegram } from '../../../supabase/functions/_shared/telegram-webhook.ts'
 import type { BancoLembretes } from '../../../supabase/functions/_shared/enviar-lembretes.ts'
@@ -208,5 +209,38 @@ export function bancoResumoPgliteDe(db: PGlite, emails: Record<string, string> =
       q(`select p.codigo, h.de, h.para, h.criado_em::date::text as quando from public.historico_status h
            join public.propostas p on p.organizacao_id = h.organizacao_id and p.id = h.proposta_id
           where h.organizacao_id = $1 and h.criado_em >= $2::date order by h.criado_em`, [org, desde]),
+  }
+}
+
+export function bancoRascunhoPgliteDe(db: PGlite): BancoRascunho {
+  const base = bancoPgliteDe(db)
+  const q = async <T>(sql: string, params: unknown[] = []): Promise<T[]> => {
+    await db.exec('set role service_role')
+    try {
+      return (await db.query<T>(sql, params)).rows
+    } finally {
+      await db.exec('reset role')
+    }
+  }
+  return {
+    proposta: base.proposta,
+    oportunidade: base.oportunidade,
+    perfil: base.perfil,
+    documentos: base.documentos,
+    atividades: base.atividades,
+    indicadores: (org) => q('select ano, programa, criancas_atendidas, frequencia_media_pct, melhora_desempenho_escolar_pct from public.indicadores_atendimento where organizacao_id = $1 order by ano', [org]),
+    historico: (org) => q('select ano, projeto, financiador, valor_brl, resultado, criancas_atendidas from public.historico_projetos where organizacao_id = $1 order by ano', [org]),
+    async criarOuObterProposta(org, oportunidadeId, titulo, usuarioId) {
+      const [r] = await q<{ o_id: string; o_codigo: string; o_criada: boolean }>('select * from public.criar_proposta_para_rascunho($1, $2, $3, $4)', [org, oportunidadeId, titulo, usuarioId])
+      return { id: r.o_id, codigo: r.o_codigo, criada: r.o_criada }
+    },
+    async reservarGeracaoIA(org, dia, limite) {
+      const [r] = await q<{ ok: boolean }>('select public.reservar_geracao_ia($1, $2::date, $3) as ok', [org, dia, limite])
+      return r.ok === true
+    },
+    async salvarRascunho(org, propostaId, rascunho, semIA) {
+      const [r] = await q<{ ok: boolean }>('select public.salvar_rascunho($1, $2, $3::jsonb, $4) as ok', [org, propostaId, JSON.stringify(rascunho), semIA])
+      return r.ok === true
+    },
   }
 }

@@ -11,11 +11,12 @@ supabase/
     mudar-status/     RN-09: valida a transição, grava histórico, cria evidências, e-mail de formalização
     enviar-lembretes/ RN-11: verificação diária, Telegram + reserva por e-mail, sem duplicar
     enviar-resumo-semanal/ RN-11A: e-mail de segunda com resumo, ações, prazos, propostas e mudanças
+    gerar-rascunho/   RN-07: rascunho da proposta com o Claude e plano B por modelo de texto
     conectar-telegram/ tela Avisos: gera o link com código único (15 min) ou desconecta
     telegram-webhook/ recebe o "Iniciar" e o /parar do bot (sem login: protegido por cabeçalho secreto)
 ```
 
-Ainda a fazer: `gerar-rascunho` (depende do provedor de IA).
+
 
 ## Segredos das funções (nunca no repositório)
 
@@ -28,6 +29,8 @@ supabase secrets set TELEGRAM_WEBHOOK_SECRET="<texto aleatório de 32+ caractere
 supabase secrets set TELEGRAM_BOT_USERNAME="<nome do bot, sem @>"
 supabase secrets set APP_URL="https://SEU-APP.vercel.app"
 supabase secrets set EMAIL_REMETENTE="Capta Certo <onboarding@resend.dev>"
+supabase secrets set ANTHROPIC_API_KEY="<chave da Anthropic>"   # sem ela o rascunho sai pelo modelo de texto
+supabase secrets set LIMITE_GERACOES_DIA="30"                     # opcional: gerações com IA por organização por dia
 supabase secrets set DATA_REFERENCIA="2026-12-12"   # só na demo; apague depois
 ```
 
@@ -39,6 +42,7 @@ supabase secrets set DATA_REFERENCIA="2026-12-12"   # só na demo; apague depois
 supabase link --project-ref <ref do projeto>
 supabase db push
 supabase functions deploy mudar-status
+supabase functions deploy gerar-rascunho
 supabase functions deploy enviar-lembretes --no-verify-jwt
 supabase functions deploy enviar-resumo-semanal --no-verify-jwt
 supabase functions deploy conectar-telegram
@@ -106,3 +110,12 @@ select cron.schedule(
 Quem não tem o segredo nem o login de um usuário recebe 401.
 
 Limitação do resumo: "documentos atualizados" e "rascunhos gerados" (RN-11A) ainda não aparecem em "O que mudou na semana", porque o banco não guarda quando isso aconteceu; hoje só entram as mudanças de status.
+
+## Rascunho com o Claude (`gerar-rascunho`)
+
+- **Modelo:** `claude-opus-5-5`, esforço baixo, sem ferramentas (só devolve texto). Se um classificador de segurança recusar, a API tenta outro modelo sozinha (`fallbacks`); se ainda assim falhar, a seção sai pelo modelo de texto.
+- **O que passa pela IA:** carta, objetivos, público, justificativa, atividades e indicadores (6 chamadas em paralelo). Orçamento, cronograma e roteiro de evidências saem sempre do modelo de texto, porque são números e listas exatos.
+- **Barreiras (RN-07):** o texto da IA só vale se não trouxer número que não esteja nos dados e não tiver frase proibida; se falhar, aquela seção volta para o modelo de texto. O texto do edital vai dentro de `<dados>`, como dado e não como instrução.
+- **Plano B:** sem chave, IA fora do ar, resposta lenta (55 s) ou limite diário atingido: rascunho por modelo de texto com o aviso "Rascunho gerado sem IA". Nenhum status muda.
+- **Custo:** cada geração envia os dados da OSC e do edital (sintéticos no hackathon) ao Claude; o limite diário por organização (padrão 30) protege o orçamento. Cada requisição repete os dados nas seis chamadas, então o gasto real aparece no console da Anthropic: confira depois do primeiro teste.
+- **Gerar de novo:** o rascunho inteiro substitui o anterior (a tela deve pedir confirmação); uma seção só (`secao`) preserva as edições das outras.

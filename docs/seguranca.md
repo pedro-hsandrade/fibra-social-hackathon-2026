@@ -73,11 +73,13 @@ Limite do teste: o Supabase Auth, as Edge Functions e o `pg_cron` só podem ser 
 - **Vínculo com o Telegram:** o chat só é ligado a um usuário por um código que ele mesmo gerou logado (32 caracteres aleatórios do gerador criptográfico, uso único, 15 minutos; um código novo descarta os anteriores). Reusar, expirar ou inventar código é recusado. Um chat só pertence a uma conta. O webhook exige o cabeçalho secreto do Telegram (comparado em tempo constante), só aceita texto em conversa privada, e `/parar` funciona a qualquer momento.
 - **Consentimento registrado:** data e hora do vínculo ficam no banco e vão por e-mail (conectado e desconectado), como pede a RN-11A.
 - Resumo semanal: um por organização por dia (mesma reserva atômica), com as mesmas regras do relatório da tela; nomes digitados pelo usuário são escapados no HTML e achatados no texto; link do app só se for http(s).
+- **IA (`gerar-rascunho`):** a chave da Anthropic fica só nos segredos da função e nunca volta em resposta nem em log (o erro do provedor é descartado; o usuário vê só "a IA não respondeu"). O modelo não tem ferramentas, então não consegue mudar status, enviar nada nem ler outros dados. A saída da IA é tratada como não confiável: números inventados e frases proibidas derrubam a seção. O texto do edital vai delimitado como dado (CA-33, testado). Limite diário de gerações por organização e tempo máximo de 55 s. Só gera enquanto a proposta é "Ideia" ou "Em preparação".
 - Erro interno vira mensagem genérica; só o tipo do erro vai para o log.
 
 ### Ainda não verificado (precisa de um projeto Supabase de verdade)
 Supabase Auth com token real, `pg_cron` + `pg_net`, entrega de e-mail/Telegram, e o empacotamento das funções (elas importam `frontend/src/regras` por caminho relativo; se o `supabase functions deploy` não incluir esses arquivos, copiar a pasta `regras` para dentro de `supabase/functions/_shared`).
-Limite de frequência por usuário **não** existe ainda (o Supabase não traz pronto); o que protege hoje é o login obrigatório e a janela de desconfiança de uma conta só.
+Limite de frequência por usuário só existe no `gerar-rascunho` (limite diário por organização). Nas demais funções o que protege é o login obrigatório e o fato de a conta ser uma só (RN-13).
+Qualidade do texto do Claude de verdade e o custo real por geração só dá para medir com a chave: faça um teste com a P01 e confira o console da Anthropic.
 
 ## 5. Se algo vazar
 1. Girar a chave afetada (Supabase, IA, Resend, token do bot via BotFather).
