@@ -141,3 +141,10 @@ Mensagens do chat: "faz o commit e BOTA NA MANY" (branch feat/backend enviada) /
 Mensagem do chat: "segue com as edge functions"
 Resultado: núcleo testável em supabase/functions/_shared, funções do banco (aplicar_mudanca_status, reservar_envio) e 45 testes novos. Os testes encontraram um defeito de concorrência na reserva de envios, corrigido na mesma hora.
 ```
+
+### #12 — Edge Functions: telegram-webhook, conectar-telegram e resumo semanal
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 12:36
+```
+Mensagens do chat: "faz o commit e manda pra feat/backend" / "segue com telegram-webhook e resumo semanal"
+Resultado: 3 funções novas (a conectar-telegram foi acrescentada porque o webhook precisa do código gerado no app), 3 funções de banco para o vínculo e 27 testes novos. Os testes pegaram um erro de SQL (coluna ambígua) antes de qualquer deploy.
+```

@@ -4,6 +4,8 @@
 import { PGlite } from '@electric-sql/pglite'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import type { BancoResumo } from '../../../supabase/functions/_shared/resumo-semanal.ts'
+import type { BancoTelegram } from '../../../supabase/functions/_shared/telegram-webhook.ts'
 import type { BancoLembretes } from '../../../supabase/functions/_shared/enviar-lembretes.ts'
 import type { AplicarMudanca, BancoMudarStatus, LinhaProposta, RegistroEnvio } from '../../../supabase/functions/_shared/mudar-status.ts'
 
@@ -134,5 +136,77 @@ export function bancoLembretesPgliteDe(db: PGlite, emails: Record<string, string
     async concluirEnvio(org, chave, canal, r) {
       await q('update public.envios set status = $4, erro = $5 where organizacao_id = $1 and chave = $2 and canal = $3', [org, chave, canal, r.status, r.erro])
     },
+  }
+}
+
+export function bancoTelegramPgliteDe(db: PGlite, emails: Record<string, string> = {}): BancoTelegram {
+  const q = async <T>(sql: string, params: unknown[] = []): Promise<T[]> => {
+    await db.exec('set role service_role')
+    try {
+      return (await db.query<T>(sql, params)).rows
+    } finally {
+      await db.exec('reset role')
+    }
+  }
+  const vinculos = (l: { usuario_id: string; organizacao_id: string }[]) => l.map((x) => ({ usuarioId: x.usuario_id, organizacaoId: x.organizacao_id }))
+  return {
+    async criarCodigo(org, usuario, codigo) {
+      const [r] = await q<{ e: Date }>('select public.criar_codigo_telegram($1, $2, $3) as e', [org, usuario, codigo])
+      return new Date(r.e).toISOString()
+    },
+    async consumirCodigo(codigo, chat) {
+      return vinculos(await q('select usuario_id, organizacao_id from public.consumir_codigo_telegram($1, $2)', [codigo, chat]))[0] ?? null
+    },
+    async desconectar(usuario, chat) {
+      return vinculos(await q('select usuario_id, organizacao_id from public.desconectar_telegram($1, $2)', [usuario, chat]))
+    },
+    async emailDeAviso(org, usuario) {
+      const [r] = await q<{ email_resumo: string | null }>('select email_resumo from public.avisos_config where organizacao_id = $1 and usuario_id = $2', [org, usuario])
+      return r?.email_resumo ?? null
+    },
+    emailDoUsuario: async (u) => emails[u] ?? null,
+    async registrarEnvio(r) {
+      await q(
+        `insert into public.envios (organizacao_id, chave, canal, status, tentativas, erro) values ($1,$2,$3,$4,$5,$6)
+           on conflict (organizacao_id, chave, canal) do update set status = excluded.status, tentativas = excluded.tentativas, erro = excluded.erro`,
+        [r.organizacaoId, r.chave, r.canal, r.status, r.tentativas, r.erro],
+      )
+    },
+  }
+}
+
+export function bancoResumoPgliteDe(db: PGlite, emails: Record<string, string> = {}): BancoResumo {
+  const base = bancoLembretesPgliteDe(db, emails)
+  const q = async <T>(sql: string, params: unknown[] = []): Promise<T[]> => {
+    await db.exec('set role service_role')
+    try {
+      return (await db.query<T>(sql, params)).rows
+    } finally {
+      await db.exec('reset role')
+    }
+  }
+  return {
+    organizacoes: base.organizacoes,
+    destinatario: base.destinatario,
+    emailDoUsuario: base.emailDoUsuario,
+    reservarEnvio: base.reservarEnvio as BancoResumo['reservarEnvio'],
+    concluirEnvio: base.concluirEnvio as BancoResumo['concluirEnvio'],
+    async perfil(org) {
+      const [l] = await q<never>('select * from public.perfil_osc where organizacao_id = $1', [org])
+      return l ?? null
+    },
+    documentos: (org) => q('select chave, nome, situacao, valido_ate::text as valido_ate from public.documentos where organizacao_id = $1', [org]),
+    oportunidades: (org) =>
+      q(`select id, codigo, acompanhando, nome, financiador, tipo, campanha_propria, areas, publico_geral, idade_min, idade_max,
+                abrangencia_nivel, abrangencia_valor, valor_min, valor_max, prazo_tipo, prazo_data::text as prazo_data,
+                requisitos, documentos_exigidos, contrapartida_pct, link_fonte, campos_preenchidos
+           from public.oportunidades where organizacao_id = $1 and duplicata_de is null`, [org]),
+    propostas: (org) =>
+      q(`select codigo, titulo, status, oportunidade_id, prazo_prestacao_contas::text as prazo_prestacao_contas,
+                data_entrega_prestacao::text as data_entrega_prestacao from public.propostas where organizacao_id = $1`, [org]),
+    mudancasDesde: (org, desde) =>
+      q(`select p.codigo, h.de, h.para, h.criado_em::date::text as quando from public.historico_status h
+           join public.propostas p on p.organizacao_id = h.organizacao_id and p.id = h.proposta_id
+          where h.organizacao_id = $1 and h.criado_em >= $2::date order by h.criado_em`, [org, desde]),
   }
 }

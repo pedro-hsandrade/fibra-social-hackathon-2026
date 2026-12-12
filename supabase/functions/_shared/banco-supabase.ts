@@ -9,6 +9,8 @@ import type {
   LinhaProposta,
   RegistroEnvio,
 } from './mudar-status.ts'
+import type { BancoResumo, LinhaOportunidadeResumo, MudancaDaSemana, PropostaResumo } from './resumo-semanal.ts'
+import type { BancoTelegram } from './telegram-webhook.ts'
 import type { BancoLembretes } from './enviar-lembretes.ts'
 import type { LinhaAtividade, LinhaDocumento, LinhaEvidencia, LinhaOportunidade, LinhaPerfil } from './linhas.ts'
 
@@ -209,6 +211,88 @@ export function criarBancoLembretes(db: SupabaseClient): BancoLembretes {
         .eq('chave', chave)
         .eq('canal', canal)
       if (error) falha('concluirEnvio', error)
+    },
+  }
+}
+
+export function criarBancoTelegram(db: SupabaseClient): BancoTelegram {
+  const vinculos = (data: unknown) =>
+    ((data ?? []) as { usuario_id: string; organizacao_id: string }[]).map((l) => ({ usuarioId: l.usuario_id, organizacaoId: l.organizacao_id }))
+  return {
+    async criarCodigo(org, usuario, codigo) {
+      const { data, error } = await db.rpc('criar_codigo_telegram', { p_organizacao: org, p_usuario: usuario, p_codigo: codigo })
+      if (error) falha('criarCodigo', error)
+      return data as string
+    },
+    async consumirCodigo(codigo, chatId) {
+      const { data, error } = await db.rpc('consumir_codigo_telegram', { p_codigo: codigo, p_chat: chatId })
+      if (error) falha('consumirCodigo', error)
+      return vinculos(data)[0] ?? null
+    },
+    async desconectar(usuario, chatId) {
+      const { data, error } = await db.rpc('desconectar_telegram', { p_usuario: usuario, p_chat: chatId })
+      if (error) falha('desconectar', error)
+      return vinculos(data)
+    },
+    async emailDeAviso(org, usuario) {
+      const { data, error } = await db.from('avisos_config').select('email_resumo').eq('organizacao_id', org).eq('usuario_id', usuario).maybeSingle()
+      if (error) falha('emailDeAviso', error)
+      return (data as { email_resumo: string | null } | null)?.email_resumo ?? null
+    },
+    async emailDoUsuario(usuario) {
+      const { data, error } = await db.auth.admin.getUserById(usuario)
+      return error ? null : (data.user?.email ?? null)
+    },
+    async registrarEnvio(r) {
+      const { error } = await db.from('envios').upsert(
+        { organizacao_id: r.organizacaoId, chave: r.chave, canal: r.canal, status: r.status, tentativas: r.tentativas, erro: r.erro },
+        { onConflict: 'organizacao_id,chave,canal' },
+      )
+      if (error) falha('registrarEnvio', error)
+    },
+  }
+}
+
+export function criarBancoResumo(db: SupabaseClient): BancoResumo {
+  const base = criarBancoLembretes(db)
+  const mudanca = criarBancoMudarStatus(db)
+  return {
+    organizacoes: base.organizacoes,
+    destinatario: base.destinatario,
+    emailDoUsuario: base.emailDoUsuario,
+    reservarEnvio: base.reservarEnvio,
+    concluirEnvio: base.concluirEnvio,
+    perfil: mudanca.perfil,
+    documentos: mudanca.documentos,
+    async oportunidades(org) {
+      const { data, error } = await db
+        .from('oportunidades')
+        .select('id, codigo, acompanhando, nome, financiador, tipo, campanha_propria, areas, publico_geral, idade_min, idade_max, abrangencia_nivel, abrangencia_valor, valor_min, valor_max, prazo_tipo, prazo_data, requisitos, documentos_exigidos, contrapartida_pct, link_fonte, campos_preenchidos')
+        .eq('organizacao_id', org)
+        .is('duplicata_de', null)
+      if (error) falha('oportunidades', error)
+      return (data ?? []) as LinhaOportunidadeResumo[]
+    },
+    async propostas(org) {
+      const { data, error } = await db
+        .from('propostas')
+        .select('codigo, titulo, status, oportunidade_id, prazo_prestacao_contas, data_entrega_prestacao')
+        .eq('organizacao_id', org)
+      if (error) falha('propostas', error)
+      return (data ?? []) as PropostaResumo[]
+    },
+    async mudancasDesde(org, desde) {
+      // Duas consultas simples (em vez de embutir a tabela) para não depender da relação composta no PostgREST.
+      const [{ data: hist, error }, { data: props, error: erroProps }] = await Promise.all([
+        db.from('historico_status').select('proposta_id, de, para, criado_em').eq('organizacao_id', org).gte('criado_em', desde).order('criado_em'),
+        db.from('propostas').select('id, codigo').eq('organizacao_id', org),
+      ])
+      if (error) falha('mudancas', error)
+      if (erroProps) falha('mudancas', erroProps)
+      const codigos = new Map(((props ?? []) as { id: string; codigo: string }[]).map((p) => [p.id, p.codigo]))
+      return ((hist ?? []) as { proposta_id: string; de: string; para: string; criado_em: string }[]).map(
+        (m): MudancaDaSemana => ({ codigo: codigos.get(m.proposta_id) ?? '—', de: m.de, para: m.para, quando: m.criado_em.slice(0, 10) }),
+      )
     },
   }
 }

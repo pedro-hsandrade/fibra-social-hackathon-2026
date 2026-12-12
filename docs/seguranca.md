@@ -61,7 +61,7 @@ Limite do teste: o Supabase Auth, as Edge Functions e o `pg_cron` só podem ser 
 - Validar toda entrada, devolver mensagens de erro genéricas (sem detalhes internos) e **não registrar em log** dados pessoais nem chaves.
 - CORS: liberar só o endereço do site, nunca `*`.
 
-### Já implementado e testado (`mudar-status`, `enviar-lembretes`)
+### Já implementado e testado (`mudar-status`, `enviar-lembretes`, `enviar-resumo-semanal`, `conectar-telegram`, `telegram-webhook`)
 - **Login verificado no servidor** (`auth.getUser`), organização lida da tabela `membros`; campo `organizacao_id` no corpo é recusado como campo desconhecido.
 - Toda consulta com a chave de servidor filtra por `organizacao_id` (essa chave ignora o RLS, então o filtro é obrigatório).
 - Entrada estrita: tipo, formato (UUID, data real do calendário), tamanho (corpo de até 16 KB, lido em partes) e campos desconhecidos recusados.
@@ -70,6 +70,9 @@ Limite do teste: o Supabase Auth, as Edge Functions e o `pg_cron` só podem ser 
 - Envio sem duplicar mesmo com duas verificações ao mesmo tempo (`reservar_envio`); no máximo 3 tentativas; falha fica registrada e nunca desfaz a mudança de status.
 - Segredo do agendador comparado em tempo constante, com mínimo de 32 caracteres.
 - Token do Telegram e chave do Resend nunca entram em erro, log ou resposta; Telegram recebe texto puro (sem formatação) e o e-mail escapa o que o usuário digitou.
+- **Vínculo com o Telegram:** o chat só é ligado a um usuário por um código que ele mesmo gerou logado (32 caracteres aleatórios do gerador criptográfico, uso único, 15 minutos; um código novo descarta os anteriores). Reusar, expirar ou inventar código é recusado. Um chat só pertence a uma conta. O webhook exige o cabeçalho secreto do Telegram (comparado em tempo constante), só aceita texto em conversa privada, e `/parar` funciona a qualquer momento.
+- **Consentimento registrado:** data e hora do vínculo ficam no banco e vão por e-mail (conectado e desconectado), como pede a RN-11A.
+- Resumo semanal: um por organização por dia (mesma reserva atômica), com as mesmas regras do relatório da tela; nomes digitados pelo usuário são escapados no HTML e achatados no texto; link do app só se for http(s).
 - Erro interno vira mensagem genérica; só o tipo do erro vai para o log.
 
 ### Ainda não verificado (precisa de um projeto Supabase de verdade)

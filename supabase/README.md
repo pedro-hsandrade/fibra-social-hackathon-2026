@@ -10,9 +10,12 @@ supabase/
     _shared/          núcleo de cada função (testado no Vitest) e utilitários
     mudar-status/     RN-09: valida a transição, grava histórico, cria evidências, e-mail de formalização
     enviar-lembretes/ RN-11: verificação diária, Telegram + reserva por e-mail, sem duplicar
+    enviar-resumo-semanal/ RN-11A: e-mail de segunda com resumo, ações, prazos, propostas e mudanças
+    conectar-telegram/ tela Avisos: gera o link com código único (15 min) ou desconecta
+    telegram-webhook/ recebe o "Iniciar" e o /parar do bot (sem login: protegido por cabeçalho secreto)
 ```
 
-Ainda a fazer: `gerar-rascunho` (depende do provedor de IA), `enviar-resumo-semanal`, `telegram-webhook`.
+Ainda a fazer: `gerar-rascunho` (depende do provedor de IA).
 
 ## Segredos das funções (nunca no repositório)
 
@@ -21,6 +24,9 @@ supabase secrets set ORIGENS_PERMITIDAS="https://SEU-APP.vercel.app,http://local
 supabase secrets set CRON_SECRET="<texto aleatório de 32+ caracteres>"
 supabase secrets set TELEGRAM_BOT_TOKEN="<token do @BotFather>"
 supabase secrets set RESEND_API_KEY="<chave do Resend>"
+supabase secrets set TELEGRAM_WEBHOOK_SECRET="<texto aleatório de 32+ caracteres: letras, números, _ e ->"
+supabase secrets set TELEGRAM_BOT_USERNAME="<nome do bot, sem @>"
+supabase secrets set APP_URL="https://SEU-APP.vercel.app"
 supabase secrets set EMAIL_REMETENTE="Capta Certo <onboarding@resend.dev>"
 supabase secrets set DATA_REFERENCIA="2026-12-12"   # só na demo; apague depois
 ```
@@ -33,7 +39,23 @@ supabase secrets set DATA_REFERENCIA="2026-12-12"   # só na demo; apague depois
 supabase link --project-ref <ref do projeto>
 supabase db push
 supabase functions deploy mudar-status
-supabase functions deploy enviar-lembretes
+supabase functions deploy enviar-lembretes --no-verify-jwt
+supabase functions deploy enviar-resumo-semanal --no-verify-jwt
+supabase functions deploy conectar-telegram
+supabase functions deploy telegram-webhook --no-verify-jwt
+```
+
+`--no-verify-jwt` só nas funções chamadas por quem não tem login (agendador e Telegram). Elas se protegem por segredo próprio e recusam o resto com 401.
+
+## Registrar o webhook do bot
+
+Rode no seu terminal, com o token e o segredo em variáveis de ambiente (não cole no chat nem salve em arquivo do repositório):
+
+```
+curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+  --data-urlencode "url=https://<ref do projeto>.supabase.co/functions/v1/telegram-webhook" \
+  --data-urlencode "secret_token=${TELEGRAM_WEBHOOK_SECRET}" \
+  --data-urlencode 'allowed_updates=["message"]'
 ```
 
 ## Agendar a verificação diária (8h de Recife = 11h UTC)
@@ -62,5 +84,25 @@ select cron.schedule(
 );
 ```
 
-Como a função recebe o segredo por cabeçalho próprio, ela pode ser publicada com a verificação de JWT desligada para essa rota
-(`supabase functions deploy enviar-lembretes --no-verify-jwt`): quem não tem o segredo nem o login de um usuário recebe 401.
+Resumo semanal, toda segunda às 8h de Recife (o mesmo segredo; um resumo por organização por dia, mesmo se rodar duas vezes):
+
+```sql
+select cron.schedule(
+  'enviar-resumo-semanal',
+  '0 11 * * 1',
+  $$
+  select net.http_post(
+    url := 'https://<ref do projeto>.supabase.co/functions/v1/enviar-resumo-semanal',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')
+    ),
+    body := '{}'::jsonb
+  );
+  $$
+);
+```
+
+Quem não tem o segredo nem o login de um usuário recebe 401.
+
+Limitação do resumo: "documentos atualizados" e "rascunhos gerados" (RN-11A) ainda não aparecem em "O que mudou na semana", porque o banco não guarda quando isso aconteceu; hoje só entram as mudanças de status.
