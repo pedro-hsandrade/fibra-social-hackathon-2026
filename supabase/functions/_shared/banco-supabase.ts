@@ -1,0 +1,214 @@
+// Adaptador do BancoMudarStatus para o Supabase. Usa o cliente com a chave de servidor (service_role),
+// que ignora o RLS: por isso TODA consulta aqui filtra por organizacao_id, vindo da sessão verificada.
+// Este arquivo só roda no Deno (importa "npm:"), então o Vitest não o carrega.
+
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
+import type {
+  AplicarMudanca,
+  BancoMudarStatus,
+  LinhaProposta,
+  RegistroEnvio,
+} from './mudar-status.ts'
+import type { BancoLembretes } from './enviar-lembretes.ts'
+import type { LinhaAtividade, LinhaDocumento, LinhaEvidencia, LinhaOportunidade, LinhaPerfil } from './linhas.ts'
+
+// Só o código do erro vai para o log; a mensagem do banco pode trazer dados.
+function falha(contexto: string, erro: { code?: string } | null): never {
+  throw new Error(`banco(${contexto}): ${erro?.code ?? 'erro'}`)
+}
+
+export function criarBancoMudarStatus(db: SupabaseClient): BancoMudarStatus {
+  return {
+    async proposta(org, id) {
+      const { data, error } = await db
+        .from('propostas')
+        .select('id, codigo, titulo, status, oportunidade_id, rascunho, rascunho_revisado, data_submissao, prazo_prestacao_contas, data_entrega_prestacao')
+        .eq('organizacao_id', org)
+        .eq('id', id)
+        .maybeSingle()
+      if (error) falha('proposta', error)
+      return data as LinhaProposta | null
+    },
+    async oportunidade(org, id) {
+      const { data, error } = await db
+        .from('oportunidades')
+        .select('id, nome, financiador, tipo, campanha_propria, areas, publico_geral, idade_min, idade_max, abrangencia_nivel, abrangencia_valor, valor_min, valor_max, prazo_tipo, prazo_data, requisitos, documentos_exigidos, contrapartida_pct, link_fonte, campos_preenchidos')
+        .eq('organizacao_id', org)
+        .eq('id', id)
+        .maybeSingle()
+      if (error) falha('oportunidade', error)
+      return data as LinhaOportunidade | null
+    },
+    async perfil(org) {
+      const { data, error } = await db
+        .from('perfil_osc')
+        .select('nome, natureza_juridica, publico_descricao, cidade, uf, regiao, ano_fundacao, idade_min, idade_max, areas, ods, registro_cmdca, orcamento_anual, capacidade_atendimento')
+        .eq('organizacao_id', org)
+        .maybeSingle()
+      if (error) falha('perfil', error)
+      return data as LinhaPerfil | null
+    },
+    async documentos(org) {
+      const { data, error } = await db.from('documentos').select('chave, nome, situacao, valido_ate').eq('organizacao_id', org)
+      if (error) falha('documentos', error)
+      return (data ?? []) as LinhaDocumento[]
+    },
+    async atividades(org, propostaId) {
+      const { data, error } = await db
+        .from('atividades_orcamento')
+        .select('nome, descricao, valor')
+        .eq('organizacao_id', org)
+        .eq('proposta_id', propostaId)
+        .order('ordem')
+      if (error) falha('atividades', error)
+      return (data ?? []) as LinhaAtividade[]
+    },
+    async evidencias(org, propostaId) {
+      const { data, error } = await db
+        .from('evidencias')
+        .select('chave, escopo, atividade, descricao, obrigatorio, coletado, observacao')
+        .eq('organizacao_id', org)
+        .eq('proposta_id', propostaId)
+      if (error) falha('evidencias', error)
+      return (data ?? []) as LinhaEvidencia[]
+    },
+    async aplicar(m: AplicarMudanca) {
+      const { data, error } = await db.rpc('aplicar_mudanca_status', {
+        p_organizacao: m.organizacaoId,
+        p_proposta: m.propostaId,
+        p_de: m.de,
+        p_para: m.para,
+        p_motivo: m.motivo,
+        p_usuario: m.usuarioId,
+        p_data_submissao: m.dataSubmissao,
+        p_prazo_prestacao: m.prazoPrestacaoContas,
+        p_data_entrega: m.dataEntregaPrestacao,
+        p_evidencias: m.evidencias,
+      })
+      if (error) falha('aplicar', error)
+      return (data as string | null) ?? null
+    },
+    async emailDeAviso(org, usuarioId) {
+      const { data, error } = await db
+        .from('avisos_config')
+        .select('email_resumo')
+        .eq('organizacao_id', org)
+        .eq('usuario_id', usuarioId)
+        .maybeSingle()
+      if (error) falha('emailDeAviso', error)
+      return (data as { email_resumo: string | null } | null)?.email_resumo ?? null
+    },
+    async registrarEnvio(r: RegistroEnvio) {
+      const { error } = await db.from('envios').upsert(
+        { organizacao_id: r.organizacaoId, chave: r.chave, canal: r.canal, status: r.status, tentativas: r.tentativas, erro: r.erro },
+        { onConflict: 'organizacao_id,chave,canal' },
+      )
+      if (error) falha('registrarEnvio', error)
+    },
+  }
+}
+
+// Quem é o dono do token e de qual organização. O token é verificado pelo servidor de autenticação
+// do Supabase (assinatura, validade e usuário ainda existente), nunca decodificado "na mão".
+export function criarAutenticador(db: SupabaseClient) {
+  return async (token: string) => {
+    const { data, error } = await db.auth.getUser(token)
+    if (error || !data.user) return null
+    const { data: membro, error: erroMembro } = await db
+      .from('membros')
+      .select('organizacao_id')
+      .eq('usuario_id', data.user.id)
+      .maybeSingle()
+    if (erroMembro) falha('membro', erroMembro)
+    return {
+      usuarioId: data.user.id,
+      email: data.user.email ?? null,
+      organizacaoId: (membro as { organizacao_id: string } | null)?.organizacao_id ?? null,
+    }
+  }
+}
+
+export function criarBancoLembretes(db: SupabaseClient): BancoLembretes {
+  return {
+    async organizacoes(somente) {
+      if (somente) return [somente]
+      const { data, error } = await db.from('organizacoes').select('id')
+      if (error) falha('organizacoes', error)
+      return ((data ?? []) as { id: string }[]).map((o) => o.id)
+    },
+    async destinatario(org) {
+      // MVP: um usuário por organização (RN-13). O mais antigo é o destinatário.
+      const { data: membro, error } = await db
+        .from('membros')
+        .select('usuario_id')
+        .eq('organizacao_id', org)
+        .order('criado_em')
+        .limit(1)
+        .maybeSingle()
+      if (error) falha('membro', error)
+      if (!membro) return null
+      const usuarioId = (membro as { usuario_id: string }).usuario_id
+      const { data: cfg, error: erroCfg } = await db
+        .from('avisos_config')
+        .select('telegram_chat_id, tipos_ligados, email_resumo')
+        .eq('organizacao_id', org)
+        .eq('usuario_id', usuarioId)
+        .maybeSingle()
+      if (erroCfg) falha('avisos_config', erroCfg)
+      const c = cfg as { telegram_chat_id: number | null; tipos_ligados: Record<string, unknown>; email_resumo: string | null } | null
+      return {
+        usuarioId,
+        telegramChatId: c?.telegram_chat_id ?? null,
+        tiposLigados: c?.tipos_ligados ?? {},
+        emailAviso: c?.email_resumo ?? null,
+      }
+    },
+    async emailDoUsuario(usuarioId) {
+      const { data, error } = await db.auth.admin.getUserById(usuarioId)
+      if (error) return null
+      return data.user?.email ?? null
+    },
+    async documentos(org) {
+      const { data, error } = await db.from('documentos').select('chave, nome, valido_ate').eq('organizacao_id', org)
+      if (error) falha('documentos', error)
+      return (data ?? []) as Awaited<ReturnType<BancoLembretes['documentos']>>
+    },
+    async oportunidades(org) {
+      const { data, error } = await db
+        .from('oportunidades')
+        .select('id, codigo, nome, prazo_data, acompanhando')
+        .eq('organizacao_id', org)
+        .eq('prazo_tipo', 'data')
+        .is('duplicata_de', null)
+      if (error) falha('oportunidades', error)
+      return (data ?? []) as Awaited<ReturnType<BancoLembretes['oportunidades']>>
+    },
+    async propostas(org) {
+      const { data, error } = await db
+        .from('propostas')
+        .select('codigo, status, oportunidade_id, prazo_prestacao_contas, data_entrega_prestacao')
+        .eq('organizacao_id', org)
+      if (error) falha('propostas', error)
+      return (data ?? []) as Awaited<ReturnType<BancoLembretes['propostas']>>
+    },
+    async enviosFeitos(org) {
+      const { data, error } = await db.from('envios').select('chave, canal, status, tentativas').eq('organizacao_id', org)
+      if (error) falha('envios', error)
+      return (data ?? []) as Awaited<ReturnType<BancoLembretes['enviosFeitos']>>
+    },
+    async reservarEnvio(org, chave, canal) {
+      const { data, error } = await db.rpc('reservar_envio', { p_organizacao: org, p_chave: chave, p_canal: canal })
+      if (error) falha('reservarEnvio', error)
+      return (data as number | null) ?? null
+    },
+    async concluirEnvio(org, chave, canal, r) {
+      const { error } = await db
+        .from('envios')
+        .update({ status: r.status, erro: r.erro })
+        .eq('organizacao_id', org)
+        .eq('chave', chave)
+        .eq('canal', canal)
+      if (error) falha('concluirEnvio', error)
+    },
+  }
+}

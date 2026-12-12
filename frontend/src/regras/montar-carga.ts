@@ -87,6 +87,7 @@ export function montarCarga(entrada: EntradaCarga, opcoes: OpcoesCarga): Carga {
     organizacao_id: org,
     nome: perfil.nome,
     natureza_juridica: vazioParaNulo(campos.natureza_juridica),
+    publico_descricao: vazioParaNulo(campos.publico),
     cidade: perfil.cidade,
     uf: perfil.uf,
     regiao: perfil.regiao,

@@ -1,0 +1,138 @@
+// Banco em memória (PGlite) com as migrações reais, para testar as Edge Functions sem Supabase.
+// Implementa a mesma interface que o adaptador do Supabase; roda como service_role, como a função de verdade.
+
+import { PGlite } from '@electric-sql/pglite'
+import { readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import type { BancoLembretes } from '../../../supabase/functions/_shared/enviar-lembretes.ts'
+import type { AplicarMudanca, BancoMudarStatus, LinhaProposta, RegistroEnvio } from '../../../supabase/functions/_shared/mudar-status.ts'
+
+export const raiz = (caminho: string) => fileURLToPath(new URL(`../../../${caminho}`, import.meta.url))
+
+export async function criarBancoDeTeste(): Promise<PGlite> {
+  const db = new PGlite()
+  await db.exec(`
+    create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+    create schema auth; create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable
+      as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    grant usage on schema auth to anon, authenticated, service_role;
+    grant execute on function auth.uid() to anon, authenticated, service_role;
+    grant usage on schema public to anon, authenticated, service_role;
+  `)
+  const pasta = raiz('supabase/migrations/')
+  for (const f of readdirSync(pasta).filter((x) => x.endsWith('.sql')).sort()) await db.exec(readFileSync(pasta + f, 'utf-8'))
+  // No Supabase o service_role já tem acesso às tabelas; aqui concedemos para simular.
+  await db.exec('grant all on all tables in schema public to service_role; grant all on all tables in schema auth to service_role;')
+  return db
+}
+
+const DATAS = (colunas: string[]) => colunas.map((c) => `${c}::text as ${c}`).join(', ')
+
+export function bancoPgliteDe(db: PGlite): BancoMudarStatus & { chamadasAplicar: number } {
+  // Tudo roda como service_role.
+  const q = async <T>(sql: string, params: unknown[] = []): Promise<T[]> => {
+    await db.exec('set role service_role')
+    try {
+      return (await db.query<T>(sql, params)).rows
+    } finally {
+      await db.exec('reset role')
+    }
+  }
+  const estado = { chamadasAplicar: 0 }
+  return {
+    get chamadasAplicar() {
+      return estado.chamadasAplicar
+    },
+    async proposta(org, id) {
+      const [l] = await q<LinhaProposta>(
+        `select id, codigo, titulo, status, oportunidade_id, rascunho, rascunho_revisado,
+                ${DATAS(['data_submissao', 'prazo_prestacao_contas', 'data_entrega_prestacao'])}
+           from public.propostas where organizacao_id = $1 and id = $2`,
+        [org, id],
+      )
+      return l ?? null
+    },
+    async oportunidade(org, id) {
+      const [l] = await q<never>(
+        `select id, nome, financiador, tipo, campanha_propria, areas, publico_geral, idade_min, idade_max,
+                abrangencia_nivel, abrangencia_valor, valor_min, valor_max, prazo_tipo, prazo_data::text as prazo_data,
+                requisitos, documentos_exigidos, contrapartida_pct, link_fonte, campos_preenchidos
+           from public.oportunidades where organizacao_id = $1 and id = $2`,
+        [org, id],
+      )
+      return l ?? null
+    },
+    async perfil(org) {
+      const [l] = await q<never>('select * from public.perfil_osc where organizacao_id = $1', [org])
+      return l ?? null
+    },
+    documentos: (org) => q('select chave, nome, situacao, valido_ate::text as valido_ate from public.documentos where organizacao_id = $1', [org]),
+    atividades: (org, p) => q('select nome, descricao, valor from public.atividades_orcamento where organizacao_id = $1 and proposta_id = $2 order by ordem', [org, p]),
+    evidencias: (org, p) =>
+      q('select chave, escopo, atividade, descricao, obrigatorio, coletado, observacao from public.evidencias where organizacao_id = $1 and proposta_id = $2', [org, p]),
+    async aplicar(m: AplicarMudanca) {
+      estado.chamadasAplicar++
+      const [r] = await q<{ id: string | null }>(
+        'select public.aplicar_mudanca_status($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) as id',
+        [m.organizacaoId, m.propostaId, m.de, m.para, m.motivo, m.usuarioId, m.dataSubmissao, m.prazoPrestacaoContas, m.dataEntregaPrestacao, m.evidencias === null ? null : JSON.stringify(m.evidencias)],
+      )
+      return r?.id ?? null
+    },
+    async emailDeAviso(org, usuario) {
+      const [r] = await q<{ email_resumo: string | null }>('select email_resumo from public.avisos_config where organizacao_id = $1 and usuario_id = $2', [org, usuario])
+      return r?.email_resumo ?? null
+    },
+    async registrarEnvio(r: RegistroEnvio) {
+      await q(
+        `insert into public.envios (organizacao_id, chave, canal, status, tentativas, erro) values ($1,$2,$3,$4,$5,$6)
+           on conflict (organizacao_id, chave, canal) do update set status = excluded.status, tentativas = excluded.tentativas, erro = excluded.erro`,
+        [r.organizacaoId, r.chave, r.canal, r.status, r.tentativas, r.erro],
+      )
+    },
+  }
+}
+
+export function bancoLembretesPgliteDe(db: PGlite, emails: Record<string, string> = {}): BancoLembretes {
+  const q = async <T>(sql: string, params: unknown[] = []): Promise<T[]> => {
+    await db.exec('set role service_role')
+    try {
+      return (await db.query<T>(sql, params)).rows
+    } finally {
+      await db.exec('reset role')
+    }
+  }
+  return {
+    organizacoes: async (somente) => (somente ? [somente] : (await q<{ id: string }>('select id from public.organizacoes order by nome')).map((o) => o.id)),
+    async destinatario(org) {
+      const [m] = await q<{ usuario_id: string }>('select usuario_id from public.membros where organizacao_id = $1 order by criado_em limit 1', [org])
+      if (!m) return null
+      const [c] = await q<{ telegram_chat_id: string | null; tipos_ligados: Record<string, unknown>; email_resumo: string | null }>(
+        'select telegram_chat_id, tipos_ligados, email_resumo from public.avisos_config where organizacao_id = $1 and usuario_id = $2',
+        [org, m.usuario_id],
+      )
+      return {
+        usuarioId: m.usuario_id,
+        telegramChatId: c?.telegram_chat_id == null ? null : Number(c.telegram_chat_id),
+        tiposLigados: c?.tipos_ligados ?? {},
+        emailAviso: c?.email_resumo ?? null,
+      }
+    },
+    emailDoUsuario: async (u) => emails[u] ?? null,
+    documentos: (org) => q('select chave, nome, valido_ate::text as valido_ate from public.documentos where organizacao_id = $1', [org]),
+    oportunidades: (org) =>
+      q(`select id, codigo, nome, prazo_data::text as prazo_data, acompanhando from public.oportunidades
+          where organizacao_id = $1 and prazo_tipo = 'data' and duplicata_de is null`, [org]),
+    propostas: (org) =>
+      q(`select codigo, status, oportunidade_id, prazo_prestacao_contas::text as prazo_prestacao_contas,
+                data_entrega_prestacao::text as data_entrega_prestacao from public.propostas where organizacao_id = $1`, [org]),
+    enviosFeitos: (org) => q('select chave, canal, status, tentativas from public.envios where organizacao_id = $1', [org]),
+    async reservarEnvio(org, chave, canal) {
+      const [r] = await q<{ t: number | null }>('select public.reservar_envio($1, $2, $3) as t', [org, chave, canal])
+      return r?.t ?? null
+    },
+    async concluirEnvio(org, chave, canal, r) {
+      await q('update public.envios set status = $4, erro = $5 where organizacao_id = $1 and chave = $2 and canal = $3', [org, chave, canal, r.status, r.erro])
+    },
+  }
+}

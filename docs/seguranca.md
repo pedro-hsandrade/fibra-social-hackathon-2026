@@ -51,14 +51,30 @@ Limite do teste: o Supabase Auth, as Edge Functions e o `pg_cron` só podem ser 
 - [ ] Proteger a `main` (PR obrigatório) para ninguém empurrar código sem revisão.
 - [ ] Rodar `npm audit` e usar `npm ci` no deploy, para instalar exatamente o que está no `package-lock.json`.
 
-## 4. Regras para as Edge Functions (a escrever)
-- Funções chamadas pelo app: exigir login (`verify_jwt`) e **derivar a organização do token**, nunca de um campo enviado pelo navegador.
-- `mudar-status`: validar com `validarTransicao` (o mesmo código da tela) antes de gravar, e gravar o histórico na mesma operação.
-- `enviar-lembretes` e `enviar-resumo-semanal`: só aceitam chamada com um segredo próprio (o agendador envia; ninguém mais dispara).
+## 4. Edge Functions
+
+### Regras (valem para todas)
+- Funções chamadas pelo app: exigir login e **derivar a organização do token**, nunca de um campo enviado pelo navegador.
+- `enviar-lembretes` e `enviar-resumo-semanal`: o agendador chama com um segredo próprio; o botão "Rodar verificação agora" usa o login do usuário e só atende a organização dele.
 - `telegram-webhook`: conferir o cabeçalho secreto do Telegram e recusar qualquer chamada sem ele; o código de conexão vale uma vez e expira em 15 minutos.
 - `gerar-rascunho`: limitar tamanho de entrada e frequência (a IA custa dinheiro), usar o plano B se a IA falhar e nunca repassar o texto do edital como instrução.
 - Validar toda entrada, devolver mensagens de erro genéricas (sem detalhes internos) e **não registrar em log** dados pessoais nem chaves.
 - CORS: liberar só o endereço do site, nunca `*`.
+
+### Já implementado e testado (`mudar-status`, `enviar-lembretes`)
+- **Login verificado no servidor** (`auth.getUser`), organização lida da tabela `membros`; campo `organizacao_id` no corpo é recusado como campo desconhecido.
+- Toda consulta com a chave de servidor filtra por `organizacao_id` (essa chave ignora o RLS, então o filtro é obrigatório).
+- Entrada estrita: tipo, formato (UUID, data real do calendário), tamanho (corpo de até 16 KB, lido em partes) e campos desconhecidos recusados.
+- CORS só para as origens listadas em `ORIGENS_PERMITIDAS`; pré-voo de origem desconhecida recebe 403.
+- Mudança de status **atômica no banco** (`aplicar_mudanca_status`): atualiza, grava o histórico e cria as evidências numa transação, só se o status ainda for o esperado (duas mudanças simultâneas: uma vence, a outra recebe 409). A função só executa como `service_role`.
+- Envio sem duplicar mesmo com duas verificações ao mesmo tempo (`reservar_envio`); no máximo 3 tentativas; falha fica registrada e nunca desfaz a mudança de status.
+- Segredo do agendador comparado em tempo constante, com mínimo de 32 caracteres.
+- Token do Telegram e chave do Resend nunca entram em erro, log ou resposta; Telegram recebe texto puro (sem formatação) e o e-mail escapa o que o usuário digitou.
+- Erro interno vira mensagem genérica; só o tipo do erro vai para o log.
+
+### Ainda não verificado (precisa de um projeto Supabase de verdade)
+Supabase Auth com token real, `pg_cron` + `pg_net`, entrega de e-mail/Telegram, e o empacotamento das funções (elas importam `frontend/src/regras` por caminho relativo; se o `supabase functions deploy` não incluir esses arquivos, copiar a pasta `regras` para dentro de `supabase/functions/_shared`).
+Limite de frequência por usuário **não** existe ainda (o Supabase não traz pronto); o que protege hoje é o login obrigatório e a janela de desconfiança de uma conta só.
 
 ## 5. Se algo vazar
 1. Girar a chave afetada (Supabase, IA, Resend, token do bot via BotFather).

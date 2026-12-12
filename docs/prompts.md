@@ -134,3 +134,10 @@ Mensagens do chat: "faz o commit e segue com a carga dos CSVs" / "FOCO NA SEGURA
 ```
 Mensagens do chat: "faz o commit e BOTA NA MANY" (branch feat/backend enviada) / "segue com o rascunho TO CONFIANDO EM VC OK"
 ```
+
+### #11 — Edge Functions: mudar-status e enviar-lembretes
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 12:28
+```
+Mensagem do chat: "segue com as edge functions"
+Resultado: núcleo testável em supabase/functions/_shared, funções do banco (aplicar_mudanca_status, reservar_envio) e 45 testes novos. Os testes encontraram um defeito de concorrência na reserva de envios, corrigido na mesma hora.
+```
