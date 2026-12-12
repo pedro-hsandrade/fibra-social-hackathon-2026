@@ -12,6 +12,7 @@
 | 6 | 11:41 | João Marcelo | Claude Code | Sincronizar com a `main`, adotar TypeScript e criar o módulo de regras com testes | `frontend/src/regras/` (normalização, elegibilidade R-01 a R-09, Score, ações para destravar, resumo do dia) e 31 testes do gabarito e dos critérios CA-01 a CA-26; build, lint e testes passando |
 | 7 | 11:49 | João Marcelo | Claude Code | Foco no back-end: regras de orçamento, status, evidências e lembretes | `frontend/src/regras/` ganhou orcamento, status, evidencias e lembretes, com 29 testes (CA-34 a CA-45); 60 testes no total; build e lint passando |
 | 8 | 11:56 | João Marcelo | Claude Code | Commitar as regras e criar as migrações do Supabase (tabelas, RLS e permissões) | `supabase/migrations/` (schema e RLS) e 13 testes num Postgres em memória (PGlite): isolamento por organização, status só pelo servidor, anon sem acesso, sem envio duplicado; `.env.example` atualizado |
+| 9 | 12:01 | João Marcelo | Claude Code | Commitar as migrações, fazer a carga dos CSVs e reforçar a segurança | Migrações endurecidas (chaves compostas por organização, privilégios padrão fechados, limites), carga dos CSVs com travas e testada num Postgres em memória, cabeçalhos de segurança (`vercel.json`), login endurecido no config, `docs/seguranca.md`; 92 testes |
 
 ## Prompts completos
 
@@ -119,4 +120,10 @@ Mensagem do chat: "a gnt vai focar no back"
 **Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 11:56
 ```
 Mensagens do chat: "a ideia é a publica servir como saas ou como vercel" / "faz o commit e segue com as migrações" / link do painel da organização no Supabase
+```
+
+### #9 — Carga dos CSVs com foco em segurança máxima
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 12:01
+```
+Mensagens do chat: "faz o commit e segue com a carga dos CSVs" / "FOCO NA SEGURANÇA MAXIMA"
 ```
