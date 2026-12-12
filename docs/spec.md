@@ -225,6 +225,24 @@ O **veredito** responde *"posso me inscrever?"*. O **Score** responde *"o quanto
 
 **Segurança.** O texto de editais e as respostas da IA são **dados, não instruções** (proteção contra *prompt injection*).
 
+### Dados que a IA recebe (e os que nunca recebe)
+
+**Princípio:** a IA recebe o **mínimo** para redigir o texto. **Nenhum dado sensível da ONG vai para a IA.** Quem monta o pacote é a Edge Function `gerar-rascunho`, no servidor; o navegador nunca fala com a IA.
+
+| Vai para a IA | Nunca vai para a IA |
+|---|---|
+| Os campos do **edital** (informação pública) | **Nome, CNPJ, endereço e contatos** da OSC: viram marcadores (`[NOME_OSC]`, `[CIDADE]`) e são recolocados pelo app depois que o texto volta |
+| Áreas de atuação, público (faixa etária) e ODS do perfil | **Qualquer dado de pessoa**: usuária, equipe, crianças, famílias |
+| **Números agregados** por programa e ano (ex.: 72 crianças no reforço em 2026), sem nenhum nome | **Certidões e documentos**, situação fiscal e balanço |
+| Nome e descrição das atividades que a usuária escreveu | **Orçamento, valores e histórico financeiro**: a seção de orçamento é montada pelo app, com os valores digitados pela usuária, sem IA |
+
+**Regras de proteção:**
+- **Pseudonimização:** o app troca o que identifica a OSC por marcadores antes do envio e desfaz a troca na volta.
+- **Fornecedor:** API comercial que **não usa os dados para treinar modelos**; a chave fica só nos segredos das Edge Functions.
+- **Sem registro do conteúdo:** os logs guardam só data, duração e sucesso ou falha da chamada, nunca o texto enviado.
+- **Interruptor "Usar IA":** a OSC pode desligar a IA a qualquer momento; o rascunho passa a sair só pelo plano B, por modelo de texto, sem nenhum envio externo.
+- **No hackathon,** todos os dados são sintéticos.
+
 **Tom.** Português do Brasil, frases curtas, sem jargão. Tom institucional na carta.
 
 **Edição.** Cada seção pode ser editada e **gerada de novo sozinha**, sem afetar as edições das outras. O documento leva o selo **RASCUNHO** até a usuária marcar "Revisei o rascunho". O rascunho pode ser copiado ou baixado (`.docx` ou PDF).
@@ -371,6 +389,19 @@ Os **lembretes de prazo saem pelo Telegram**. O e-mail **não** manda lembrete a
 | `indicadores_atendimento.csv` | Números do rascunho | Música 2025 vazio; Cultura só em 2026; a soma dos programas (190) passa da capacidade (120) | Vazio = "sem dado" / `[PREENCHER]`; **nunca somar programas** |
 | `propostas_acompanhamento.csv` | Painel | Proposta sem oportunidade ou responsável (P02); status fora da lista | Aviso "definir"; mapear para a RN-09 |
 
+### O que usamos de cada arquivo
+
+| Arquivo (linhas) | Colunas usadas | Onde aparece no app | Vai para a IA? |
+|---|---|---|---|
+| `perfil_osc.csv` (13 campos) | cidade_uf, região, ano de fundação, público, capacidade, áreas, ODS, registro no CMDCA, tempo para captação | Regras de elegibilidade e Score; total de 120 crianças no rascunho | Só áreas, público e ODS; nome e cidade viram marcadores |
+| `oportunidades_financiamento.csv` (18) | Todas: tipo, área, público, abrangência, valores, prazo, requisitos, documentos, contrapartida, link | Catálogo, vereditos, Score, urgência, lembretes de inscrição | Sim (edital é público) |
+| `certidoes_documentos.csv` (9) | documento, situação, válido até | Regra R-05, ações para destravar, lembretes de validade | **Não** |
+| `historico_projetos.csv` (6) | ano, resultado, valor, observação | Evidência do problema (2 de 6 reprovadas, R$ 85 mil) e linha de base dos OKRs | **Não** |
+| `indicadores_atendimento.csv` (9) | ano, programa, crianças atendidas, frequência, desempenho escolar | Números do rascunho, por programa, com a fonte | Só os números agregados, sem nomes |
+| `propostas_acompanhamento.csv` (4) | oportunidade, status, data de submissão, prazo da prestação de contas | Painel de propostas, lembretes de prestação de contas | **Não** |
+
+Nenhum arquivo traz dado individual de criança, e o app não pede esse tipo de dado em nenhuma tela.
+
 ---
 
 ## 12. Gabarito: resultado esperado com os dados do desafio (hoje = 12/12/2026)
@@ -412,6 +443,29 @@ Os **lembretes de prazo saem pelo Telegram**. O e-mail **não** manda lembrete a
 ---
 
 ## 13. Critérios de aceite (Dado / Quando / Então) = casos de teste (evals)
+
+### Casos de teste principais (os que mostramos na demo)
+
+Cada caso usa uma linha real dos dados do desafio e tem resultado esperado fixo. Todos viram testes automatizados (Vitest) sobre o módulo de regras.
+
+| # | Dado de entrada (arquivo · linha) | O que testamos | Resultado esperado | Critério |
+|---|---|---|---|---|
+| T1 | Oportunidades · OP06 | Edital que combina em tudo | 🟢 Atende · Score 100 | Seção 12, CA-26 |
+| T2 | Oportunidades · OP01 + Certidões · Estadual vencida, FGTS até 20/12 | Documento bloqueando edital bom | 🟡 Depende de ação · "Renovar Certidão Estadual" e "Renovar FGTS" | CA-11 a CA-13 |
+| T3 | T2 + usuária atualiza a Estadual e o FGTS | O veredito muda na hora | OP01 vira 🟢 Atende | CA-19 |
+| T4 | Oportunidades · OP14 | Requisito formal não comprovado | ⚪ Não sei · Urgente (3 dias) | CA-16, CA-55 |
+| T5 | Oportunidades · OP05 (60+) | Público sem idade em comum | 🔴 Não atende, com o motivo | CA-10 |
+| T6 | Oportunidades · OP03 (prazo 05/12) | Prazo encerrado | 🔴 Não atende | CA-09 |
+| T7 | Oportunidades · OP10 (sem prazo) | Campo faltando | ⚪ Não sei: "confirme na fonte" | CA-02 |
+| T8 | Oportunidades · OP01 e OP11 | Duplicata | Agrupadas, nada apagado | CA-05 |
+| T9 | Indicadores · 2026 (soma 190) | IA não soma programas | Rascunho usa 120 (capacidade) e números por programa | CA-30 |
+| T10 | IA indisponível | Plano B | "Rascunho gerado sem IA"; nenhum status muda | CA-31 |
+| T11 | Pacote enviado à IA | Nenhum dado sensível sai | Sem nome, CNPJ, e-mail, documentos ou valores | CA-57 |
+| T12 | Propostas · P03 (prestação 31/12) | Lembrete pelo Telegram | Mensagem "vence em 19 dias", sem duplicar | CA-43, CA-44 |
+
+**Resultado global esperado:** 6 atendem, 4 dependem de ação, 3 "não sei", 2 urgentes e 3 documentos a regularizar (seção 12).
+
+### Todos os critérios
 
 > Valem as premissas do gabarito: hoje = 12/12/2026, dados do desafio e perfil 6–17 anos em Recife/PE/Nordeste, fundada em 2004.
 > **Tipos:** ✅ caminho feliz · ❌ erro ou bloqueio · ❓ dado faltando ou ambíguo · 🚫 fora de escopo.
@@ -477,6 +531,7 @@ Os **lembretes de prazo saem pelo Telegram**. O e-mail **não** manda lembrete a
 - **CA-44 ❌** **Dado** que o lembrete da CA-43 já foi enviado, **quando** a verificação roda de novo no mesmo dia, **então** nenhuma mensagem nova é enviada.
 - **CA-55 ❌** **Dado** uma proposta em preparação para a OP14 ("Não sei"), sem `[PREENCHER]`, com orçamento válido e "Revisei o rascunho" marcado, **quando** a usuária tenta marcar "Pronta para envio", **então** o sistema bloqueia e mostra o que falta confirmar (ex.: "Confirme o requisito: registro de agente cultural").
 - **CA-56 ✅** **Dado** a OP06 sem "Acompanhar", **quando** a usuária toca em "Acompanhar", **então** ela aparece na aba Acompanhando e entra na verificação de lembretes de inscrição; tocar de novo desfaz.
+- **CA-57 ❌** **Dado** a OSC com nome, CNPJ, e-mail da usuária, certidões e orçamento cadastrados, **quando** o app monta o pacote para a IA, **então** o pacote não contém nome, CNPJ, endereço, e-mail, telefone, documentos nem valores em R$, e os marcadores `[NOME_OSC]` são recolocados no texto que volta. Com o interruptor "Usar IA" desligado, nenhuma chamada externa é feita.
 - **CA-45 ✅** **Dado** a OP14 (faltam 3 dias) **sem** "Acompanhar" e sem proposta, **quando** a verificação diária roda, **então** nenhum lembrete de inscrição da OP14 é enviado, mas ela aparece como Urgente na lista.
 - **CA-46 ✅** **Dado** o item da P03 no painel e a usuária com o Telegram conectado, **quando** ela toca em "Enviar no Telegram", **então** o bot manda a mensagem para o Telegram dela (até 3 linhas, com o link do item) e o envio fica registrado.
 - **CA-47 ❌** **Dado** um usuário **sem** o Telegram conectado, **quando** ele tenta ativar avisos pelo Telegram ou toca em "Enviar no Telegram", **então** o sistema mostra o botão "Conectar Telegram" e só ativa o canal depois que ele toca em Iniciar no bot.
@@ -503,6 +558,7 @@ Os **lembretes de prazo saem pelo Telegram**. O e-mail **não** manda lembrete a
 | RNF-05 · Segurança | HTTPS e senhas com hash (via biblioteca pronta). Sessão que expira após inatividade. Permissões verificadas no servidor (RLS e Edge Functions), nunca só no navegador. Chaves só no `.env` (que está no `.gitignore`), com as variáveis documentadas no `.env.example`. **Nenhuma chave secreta em variável `VITE_`**, porque essas variáveis vão para o navegador |
 | RNF-06 · Escalabilidade | Todo registro pertence a uma **organização** (`organizacao_id`). O sistema começa com uma OSC e pode atender outras **sem reescrever nada** |
 | RNF-07 · Manutenção | As **regras ficam em um módulo separado das telas**, coberto por testes automatizados derivados da seção 13. Ficam em **um arquivo de configuração**: pesos e faixas do Score, limiares de dias, lista de áreas, palavras-chave da seção 6 e o mapa de faixas etárias. E-mail, IA e Telegram (e, no futuro, WhatsApp) ficam **atrás de uma interface própria**, para trocar de fornecedor sem mexer nas regras |
+| RNF-09 · Dados enviados à IA | Só o mínimo, pseudonimizado, sem dado sensível (seção 8, "Dados que a IA recebe"; CA-57) |
 | RNF-08 · Data e hora | "Hoje" vem de um relógio configurável (`DATA_REFERENCIA`; 12/12/2026 na demo). Fuso America/Recife. Datas como DD/MM/AAAA e valores como R$ 1.234,56 |
 | RNF-09 · Custo | Free tier ou baixo custo. **Meta: até R$ 50/mês** em produção, somando tudo |
 | RNF-10 · Confiabilidade | A verificação diária pode rodar de novo sem duplicar envios. Uma falha da IA, do e-mail ou do Telegram **não derruba** o restante. A demo pode ser recriada do zero a partir dos CSVs com o script de carga |
@@ -510,11 +566,28 @@ Os **lembretes de prazo saem pelo Telegram**. O e-mail **não** manda lembrete a
 
 ---
 
+### Onde os dados ficam e como são protegidos
+
+| Onde | O que fica lá | Proteção |
+|---|---|---|
+| **Banco Supabase (PostgreSQL)**, projeto criado na **região de São Paulo** (`sa-east-1`), para os dados ficarem no Brasil | Oportunidades, perfil da OSC, documentos (só nome, situação e validade, sem arquivo), propostas, histórico de status, preferências de aviso | Criptografia em repouso (AES-256) e em trânsito (TLS/HTTPS). **RLS**: sem login, nada é lido nem gravado. Cada registro tem `organizacao_id` |
+| **Supabase Auth** | E-mail e senha da usuária | Senha guardada só como hash; sessão que expira |
+| **Segredos das Edge Functions** | Chaves da IA, do Resend e do bot do Telegram | Nunca vão para o navegador nem para o repositório (`.env` no `.gitignore`; nada em variável `VITE_`) |
+| **Hospedagem do front (estática)** | Só o código das telas | **Nenhum dado** fica lá |
+| **Telegram e Resend** | Só o texto de cada aviso: o que vence, quando e o link | Nunca levam orçamento, documentos ou o rascunho |
+| **Fornecedor de IA** | Só o pacote mínimo e pseudonimizado (seção 8) | Sem dado sensível; não usado para treino |
+
+**LGPD:**
+- **Dados pessoais:** só da usuária (nome, e-mail, vínculo do Telegram, consentimento com data e hora). Finalidade informada; exclusão a pedido.
+- **Crianças:** o app **não guarda nenhum dado individual de criança**, só números agregados por programa.
+- **Backup:** exportação semanal do banco feita pelo voluntário de TI e guardada na conta da OSC (o plano pago do Supabase traz backup diário automático).
+- **Incidente:** se uma chave vazar, ela é trocada nos segredos das funções na hora, sem mexer no código.
+
 ## 15. Arquitetura e custos (Critério 3)
 
-> **Stack decidida pelo time:** Vite + React + JavaScript. A spec exige também os RNF acima; o Supabase é a recomendação para atender a eles.
+> **Stack decidida pelo time:** Vite + React + TypeScript. A spec exige também os RNF acima; o Supabase é a recomendação para atender a eles.
 
-**Decidida pelo time: Vite + React + JavaScript no front-end, com Supabase como back-end gerenciado**
+**Decidida pelo time: Vite + React + TypeScript no front-end, com Supabase como back-end gerenciado**
 
 **Por que o React sozinho não basta.** Um app Vite + React roda **no navegador da usuária**. Sozinho, ele **não consegue**:
 - guardar chaves secretas: a chave da IA e a do e-mail ficariam visíveis para qualquer pessoa;
@@ -525,31 +598,33 @@ Por isso, o React é combinado com um **back-end gerenciado**: sem servidor para
 
 | Camada | Tecnologia | O que faz |
 |---|---|---|
-| **Front-end** | **Vite + React + JavaScript**, React Router e CSS responsivo | Telas, formulários e cálculo instantâneo de veredito e Score para exibir. Hospedado como site estático (por exemplo, Vercel, Netlify ou Cloudflare Pages, no plano gratuito) |
+| **Front-end** | **Vite + React + TypeScript** (projeto em `frontend/`), React Router e CSS responsivo | Telas, formulários e cálculo instantâneo de veredito e Score para exibir. Hospedado como site estático (por exemplo, Vercel, Netlify ou Cloudflare Pages, no plano gratuito) |
 | **Login** | **Supabase Auth** | Login por e-mail e senha, recuperação de senha por e-mail e sessões. **Não escrevemos autenticação do zero** |
 | **Banco** | **Supabase (PostgreSQL)** com **RLS** (*Row Level Security*) | Cada linha tem `organizacao_id`. As políticas RLS garantem que **cada usuário só vê os dados da própria OSC** e bloqueiam qualquer acesso sem login **no banco** (RN-13, RNF-06) |
-| **Funções no servidor** | **Supabase Edge Functions** (JavaScript) | `gerar-rascunho`: chama a IA, com a chave guardada só no servidor e o plano B. `mudar-status`: valida as transições e o perfil (RN-09), e é a palavra final. `enviar-lembretes`: verificação diária, sem duplicar, pelo Telegram, com reserva por e-mail para os críticos (RN-11). `enviar-resumo-semanal`: e-mail de toda segunda (RN-11A). O e-mail de formalização sai de `mudar-status` (RN-11A). `telegram-webhook`: recebe o Iniciar e o /parar do bot e grava o vínculo |
+| **Funções no servidor** | **Supabase Edge Functions** (TypeScript, rodam em Deno) | `gerar-rascunho`: chama a IA, com a chave guardada só no servidor e o plano B. `mudar-status`: valida as transições e o perfil (RN-09), e é a palavra final. `enviar-lembretes`: verificação diária, sem duplicar, pelo Telegram, com reserva por e-mail para os críticos (RN-11). `enviar-resumo-semanal`: e-mail de toda segunda (RN-11A). O e-mail de formalização sai de `mudar-status` (RN-11A). `telegram-webhook`: recebe o Iniciar e o /parar do bot e grava o vínculo |
 | **Agendamento** | Agendador do Supabase (`pg_cron`) | Chama `enviar-lembretes` todo dia às 8h e `enviar-resumo-semanal` toda segunda às 8h, horário de Recife |
 | **E-mail** | **Resend** (plano gratuito: 3.000 e-mails por mês, 100 por dia), chamado por API pelas Edge Functions. A chave fica só nos segredos das funções | Resumo semanal, formalização e reserva dos lembretes críticos. O e-mail nativo do Supabase serve só para o login (confirmação e troca de senha): tem limite de poucos envios por hora e não é feito para e-mails do app. Na demo, sem domínio próprio, o Resend envia para o e-mail da conta criadora, que será a conta da OSC; em produção, a OSC verifica o domínio dela |
 | **IA** | LLM permitido pelo edital, atrás de uma interface | Rascunho (P0) e extração (P1), com o plano B de modelo de texto |
 
 **Organização do código (para ser fácil de manter):**
 ```
-src/
-  regras/          ← JavaScript puro (sem React, sem Supabase): normalização, R-01 a R-09,
+frontend/
+  src/
+    regras/        ← TypeScript puro (sem React, sem Supabase): normalização, R-01 a R-09,
                      Score, ações para destravar, status e lembretes
-    config.js      ← pesos, faixas, limiares, áreas, palavras-chave, faixas etárias (RNF-07)
-    *.test.js      ← testes com Vitest, um para cada critério da seção 13
-  integracoes/     ← supabase.js, ia.js, email.js, telegram.js (trocar fornecedor = mudar só aqui)
-  paginas/         ← Inicio (relatório), Oportunidades, Oportunidade, Proposta, Avisos, Login
-  componentes/     ← Card, Selo, Veredito, Botões, Formulários
+      tipos.ts     ← tipos de Oportunidade, Documento, Proposta, Veredito
+      config.ts    ← pesos, faixas, limiares, áreas, palavras-chave, faixas etárias (RNF-07)
+      *.test.ts    ← testes com Vitest, um para cada critério da seção 13
+    integracoes/   ← supabase.ts, ia.ts, email.ts, telegram.ts (trocar fornecedor = mudar só aqui)
+    paginas/       ← Inicio (relatório), Oportunidades, Oportunidade, Proposta, Avisos, Login
+    componentes/   ← Card, Selo, Veredito, Botões, Formulários
 supabase/
   migrations/      ← tabelas, RLS e restrições
   functions/       ← gerar-rascunho, mudar-status, enviar-lembretes, enviar-resumo-semanal, telegram-webhook
 data/              ← CSVs do desafio + script de carga (seed)
 ```
-- **Uma regra, um lugar.** O módulo `src/regras/` é **o mesmo código** usado pela tela (para mostrar na hora) e pelas Edge Functions (para validar de verdade). A regra nunca é escrita duas vezes.
-- **Testes:** o Vitest roda os critérios da seção 13 sobre `src/regras/`, sem precisar de navegador nem de banco.
+- **TypeScript em modo estrito** (`strict`), para a IA errar menos nos tipos e os testes pegarem mais cedo. **Uma regra, um lugar.** O módulo `frontend/src/regras/` é **o mesmo código** usado pela tela (para mostrar na hora) e pelas Edge Functions (para validar de verdade). A regra nunca é escrita duas vezes.
+- **Testes:** o Vitest roda os critérios da seção 13 sobre `frontend/src/regras/`, sem precisar de navegador nem de banco.
 - **Segredos:** as variáveis que começam com `VITE_` **ficam visíveis no navegador**. Elas só podem conter a URL e a chave pública (*anon key*) do Supabase, que são protegidas pelas regras RLS. As chaves da IA e do e-mail ficam **só nos segredos das Edge Functions**.
 
 **Alternativa considerada:** Firebase (Auth + Firestore + Functions). Ele também atende, mas o PostgreSQL com RLS deixa as permissões por organização mais simples de escrever e de testar.
@@ -594,14 +669,52 @@ data/              ← CSVs do desafio + script de carga (seed)
 
 O resumo semanal por e-mail, toda segunda às 8h, abre esse ritual.
 
-**Indicadores de sucesso:**
+### OKRs (primeiro ano de uso)
 
-| Indicador | Linha de base | Meta |
+**Objetivo 1: nenhum recurso perdido por falha de processo.**
+
+| Resultado-chave | Linha de base (dados do desafio) | Meta | Como medimos no app |
+|---|---|---|---|
+| KR 1.1 · Propostas reprovadas por documento ou forma | 2 em 6 (2022–2025) | **0** | Status "Reprovada" com motivo de documento ou forma |
+| KR 1.2 · Propostas enviadas com todos os documentos válidos | Em 2025, 1 enviada com certidão vencida | **100%** | O app bloqueia "Pronta para envio" com pendência (RN-09) |
+| KR 1.3 · Prestações de contas entregues no prazo | 3 em 4 | **100%** | Data de entrega × prazo, no painel |
+
+**Objetivo 2: captar mais com as mesmas 4 horas por semana.**
+
+| Resultado-chave | Linha de base | Meta | Como medimos no app |
+|---|---|---|---|
+| KR 2.1 · Tempo da escolha do edital até o rascunho pronto | Dias (relato da coordenação) | **Menos de 1 hora** | Hora em que o rascunho foi gerado × hora em que "Revisei" foi marcado |
+| KR 2.2 · Propostas enviadas por ano | 1,5 por ano (6 em 4 anos) | **4 por ano** | Propostas que chegam a "Submetida" |
+| KR 2.3 · Ações para destravar resolvidas antes da data limite | Não medido hoje | **90%** | Data da atualização do documento × data limite |
+
+**Objetivo 3: a ferramenta vira rotina.**
+
+| Resultado-chave | Meta | Como medimos |
 |---|---|---|
-| Propostas reprovadas por documento ou forma | 2 em 6 (2022–2025) | 0 |
-| Prestações de contas em atraso | 1 em 4 | 0 |
-| Tempo da busca até o rascunho | Estimativa da coordenação: dias | Menos de 1 hora |
-| Propostas enviadas por semestre | Base do histórico | Aumentar com as mesmas 4 h/semana |
+| KR 3.1 · Segundas com o ritual realizado | **80%** das semanas | Acesso ao relatório na segunda-feira |
+| KR 3.2 · Telegram conectado | Na 1ª semana | Registro de consentimento |
+
+**Métricas de acompanhamento (operação):** lembretes enviados e com falha, rascunhos gerados com IA × pelo plano B, oportunidades acompanhadas, documentos a vencer em 30 dias. Todas saem das tabelas que o app já tem; não é preciso ferramenta extra.
+
+### ROI social (metodologia SROI simplificada)
+
+**Metodologia:** usamos o **SROI** (*Social Return on Investment*), nos princípios da Social Value International, em versão simplificada e **prospectiva** (estimativa para o 1º ano). Etapas: (1) stakeholders e teoria da mudança; (2) resultados e indicadores (os OKRs acima); (3) valor em R$ de cada resultado; (4) descontos do que aconteceria de qualquer jeito (**atribuição**); (5) razão valor ÷ investimento; (6) teste de sensibilidade.
+
+**Teoria da mudança:** organização dos prazos e documentos → menos propostas reprovadas e mais propostas enviadas → mais recursos captados → mais vagas e atividades para crianças e adolescentes de 6 a 17 anos.
+
+| Item (por ano) | Cálculo | Valor |
+|---|---|---|
+| Perdas evitadas por documento ou forma | R$ 85 mil perdidos em 4 anos = R$ 21.250/ano × **50% de atribuição** | R$ 10.625 |
+| Horas da coordenação liberadas | 1,5 h/semana × 48 semanas × R$ 25/h (premissa de valor-hora) | R$ 1.800 |
+| **Valor social total** | | **R$ 12.425** |
+| Infraestrutura (IA, e-mail, hospedagem) | Até R$ 50/mês (meta de custo) | R$ 600 |
+| Voluntário de TI | 2 h/mês × R$ 50/h | R$ 1.200 |
+| **Investimento total** | | **R$ 1.800** |
+| **SROI** | R$ 12.425 ÷ R$ 1.800 | **≈ R$ 6,90 de valor social para cada R$ 1 investido** |
+
+**Sensibilidade:** com atribuição de 25%, o SROI cai para **≈ 4:1**. Ele continua positivo mesmo no cenário pessimista.
+**Em vagas:** o custo por criança é cerca de R$ 4.000/ano (R$ 480 mil ÷ 120). Os R$ 10.625 evitados equivalem a **2 a 3 crianças atendidas por um ano**.
+**Premissas a validar com a OSC:** o valor-hora, as horas economizadas e o percentual de atribuição. Não contamos os recursos novos captados pelas propostas a mais (KR 2.2), o que deixa a estimativa conservadora.
 
 **Riscos e mitigação:**
 
@@ -637,7 +750,7 @@ O resumo semanal por e-mail, toda segunda às 8h, abre esse ritual.
 ## 18. Perguntas em aberto (não bloqueiam o início do código, exceto a 1)
 
 1. **[BLOQUEANTE para a US-04] Qual LLM usar e quem tem a chave?** (watsonx da organização, chave própria ou outra.) Até lá, o plano B (modelo de texto) garante a demo.
-2. Stack: **Vite + React + JavaScript (decidido)**. Falta o João confirmar o back-end gerenciado (Supabase recomendado, seção 15) e criar o projeto no plano gratuito.
+2. Stack: **Vite + React + TypeScript (decidido; projeto criado em `frontend/`)**. Falta o João confirmar o back-end gerenciado (Supabase recomendado, seção 15) e criar o projeto no plano gratuito.
 3. Nome da solução: "Capta Certo" é provisório.
 4. Validar com a OSC (todos ajustáveis na configuração):
    - os pesos do Score;
@@ -667,8 +780,8 @@ O resumo semanal por e-mail, toda segunda às 8h, abre esse ritual.
 | 14 | Vereditos | Atende / Depende de ação / Não sei / Não atende | §6 |
 | 15 | Como ordenar | Veredito → Score → prazo. O valor fica como filtro | §9 |
 | 16 | Armadilhas dos dados | OP11 agrupada · OP03 descartada com motivo · OP10 "não sei" · OP13 em Campanhas · OP18 Sempre aberta · OP05 não atende · indicador vazio = `[PREENCHER]` | §11, §12 |
-| 17 | Casos de teste | 56 critérios, cobrindo caminho feliz, erro, dado faltando e fora de escopo | §13 |
-| 18 | Stack e custo | Vite + React + JavaScript + Supabase (Auth, PostgreSQL, Edge Functions), de R$ 0 a poucos reais por mês | §15 |
+| 17 | Casos de teste | 57 critérios, cobrindo caminho feliz, erro, dado faltando e fora de escopo | §13 |
+| 18 | Stack e custo | Vite + React + TypeScript + Supabase (Auth, PostgreSQL, Edge Functions), de R$ 0 a poucos reais por mês | §15 |
 | 19 | Quem mantém | A coordenação (30 min por semana) + um voluntário de TI de vez em quando | §15 |
 | 20 | Ritual | "Segunda da captação" | §16 |
 | 21 | Quem responde as perguntas em aberto | LLM e chave: Pedro com a organização. Stack: João. Nome: o time. Validações com a OSC: Ana Beatriz | §18 |
