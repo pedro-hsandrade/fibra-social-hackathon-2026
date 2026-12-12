@@ -1,6 +1,6 @@
 # Histórico de prompts
 
-> Todo código foi gerado por IA. Registro dos prompts: #1 é da Manuela (desenvolvimento); #2 a #12 são do Pedro (revisão e fechamento da spec). Os prompts da spec-base da Ana Beatriz serão acrescentados.
+> Todo código foi gerado por IA. Registro dos prompts: #1 e #13 a #16 são da Manuela (desenvolvimento, branch e design das telas); #2 a #12 são do Pedro (revisão e fechamento da spec). Os prompts da spec-base da Ana Beatriz serão acrescentados.
 >
 > Prompts #2 a #12: usados para revisar e fechar a spec do Desafio 2 com o Claude Code (Opus), seguindo o fluxo do OpenSpec (Explore → Propose → Review). Os textos são os prompts enviados, com a redação limpa.
 
@@ -18,6 +18,10 @@
 | 10 | | Pedro | Claude Code | Fechar as lacunas do Review | Botão "Acompanhar", "Não sei" bloqueia Pronta para envio, Resend como provedor de e-mail, regra do script de carga; 56 critérios |
 | 11 | | Pedro | Claude Code | Publicar a spec aprovada | docs/spec.md e data/ no repositório |
 | 12 | | Pedro | Claude Code | Aplicar os comentários das mentoras | OKRs, ROI social (SROI), dados usados por arquivo, 12 casos de teste, onde os dados ficam, nenhum dado sensível para a IA (CA-57) |
+| 13 | 11:31 | Manuela | Claude Code (Claude Sonnet 5.5) | Criar uma branch com os arquivos do setup do frontend para poderem subir ao repositório | Sucesso: branch `feat/setup-react-vite-typescript` criada com commit local `e01e5cc`; sem push |
+| 14 | 11:56 | Manuela | Claude Code (Claude Sonnet 5.5) | Criar nova branch e o design das telas em HTML (fluxo A), baseado na spec, simples, de fácil leitura e com cores neutras | Sucesso: branch `feat/design-telas-html` e arquivo `docs/design/telas.html` com 7 telas, aguardando aprovação da equipe; sem commit e sem push |
+| 15 | 12:00 | Manuela | Claude Code (Claude Sonnet 5.5) | Criar versões do design com outro posicionamento, 2 paletas extras, telas de login com variações e menos texto na tela | Sucesso: `docs/design/telas.html` v1 com 3 layouts, 3 paletas e 3 logins, com seletor para comparar; sem commit e sem push |
+| 16 | 12:20 | Manuela | Claude Code (Claude Sonnet 5.5) | Ajustar as versões do design para mobile first, com tamanhos e leitura responsivos para smartphone | Sucesso: `docs/design/telas.html` v2 com base para celular, menu inferior/gaveta, cartões em coluna única e visualização em moldura de celular; sem rolagem horizontal em 320, 360 e 390 px; sem commit e sem push |
 
 ## Prompts completos
 
@@ -127,4 +131,28 @@ Comentários das mentoras para a spec e o pitch:
 - vamos trabalhar com ROI social? Qual framework e metodologia?
 - deixar claro que não vamos enviar dados sensíveis da ONG para a IA.
 Ajuste a spec e traga frases curtas para o pitch.
+```
+
+### #13 — Criar uma branch com os arquivos do setup do frontend para poderem subir ao repositório
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 11:31
+```
+faça uma branch para que seja colocado estes arquivos para que possam subir
+```
+
+### #14 — Criar nova branch e o design das telas em HTML (fluxo A), baseado na spec
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 11:56
+```
+Muito bem, crie uma nova branch para realizar as próximas ações: seguindo o fluxo A, um arquivo HTML com o design das telas de acordo com o spec do projeto. Após a criação do arquivo ele irá passar por análise e aprovação da equipe. Leve em consideração que é esperado que as telas sejam simples e de fácil leitura pelo usuário, que não dificulte sua rotina ou sua avaliação dos dados com informações desnecessárias ou poluição visual. As cores devem ser neutras e permitir utilização por horas prolongadas.
+```
+
+### #15 — Criar versões do design (layouts e paletas) e telas de login com variações
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 12:00
+```
+Crie mais de uma versão reposicionando elementos, permitindo que seja possível para a equipe mais duas escolhas com paletas de cores diferentes. A troca de padrões deve ser fácil para que a equipe possa avaliar cada uma das versões as comparando, também é necessário que seja criado o design para a tela de login com variações também. Mantendo o design simples e intuitivo. se possível diminuir a quantidade de textos desnecessários na tela e informações pertinentes primeiro.
+```
+
+### #16 — Ajustar o design para mobile first
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 12:20
+```
+Foi instruido pelo líder da equipe que as telas fossem pensadas seguindo a premissa do mobile first. Realize os ajustes necessários para que as versões de avaliação atendam este pedido, lembrando que a leitura no smartphone é diferente de telas maiores e necessita de tamanhos diferentes e responsivos.  A maioria dos usuários utilizará esta solução no celular e não no computador.
 ```
