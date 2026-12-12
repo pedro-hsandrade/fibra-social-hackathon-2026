@@ -41,6 +41,7 @@
 | 35 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 | 36 | 14:00 | João Marcelo | Claude Code | Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57) | Ver o prompt completo |
 | 37 | 14:33 | Manuela | Claude Code (Claude Sonnet 5.5) | Usar Sass no CSS da aplicação, a partir do `telas.html`, e ligar as telas ao banco com base no backend existente | Sucesso: front em React com CSS em Sass (`frontend/src/styles/`), 7 telas (Login, Hoje com filtros, Destravar, Propostas, Rascunho, Avisos, Perfil) ligadas ao Supabase (RLS e Edge Functions); testado contra um Supabase simulado, resumo bate com o gabarito; sem commit e sem push |
+| 39 | 14:28 | João Marcelo | Claude Code | Regra do painel "Prazos e propostas" (CA-42, CA-45, CA-38) | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -363,4 +364,11 @@ Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensív
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 14:33
 ```
 Baseado no design do arquivo telas.html, utilize a tecnologia de sass para o css da aplicação. Analise os arquivos que já temos de backend e utilize estas informações para compor e vincular as telas para que interajam com o banco de dados. Caso tenha alguma dúvida pode perguntar.
+```
+
+### #39 — Regra do painel (CA-42)
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:28
+```
+Mensagens do chat: "monta o passo a passo do supabase" (com a lista de prioridades da revisão colada) / "começa pelo CA-42 do painel"
+Resultado: `frontend/src/regras/painel.ts` (`montarPainel`): função pura que devolve os itens do painel na ordem da spec (🔴 atrasado, 🟠 até 7 dias, 🟡 até 30 dias, avisos sem data), com documentos vencidos ou a vencer, inscrições de oportunidades acompanhadas ou com proposta ativa, prestações de contas com o roteiro de evidências, propostas sem oportunidade/responsável, botão de ação por item, linhas do "Enviar no Telegram" e "Tudo em dia por aqui.". 25 testes novos reproduzem o CA-42 de 12/12/2026 (Estadual vencida, FGTS em 8 dias, P03 em 19 dias, aviso da P02, OP01 fora), o CA-45 e o CA-38. Total: 252 testes.
 ```
