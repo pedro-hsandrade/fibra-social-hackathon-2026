@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "carga": "node scripts/carregar.ts"
+    "carga": "node scripts/carregar.ts",
+    "roteiro:p01": "node scripts/roteiro-p01.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
