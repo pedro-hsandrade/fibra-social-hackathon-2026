@@ -60,6 +60,7 @@
 | 54 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Atualizar o `docs/prompts.md` com estes prompts | Prompts #41 a #54 registrados |
 | 55 | 14:57 | Manuela | Claude Code (Claude Sonnet 5.5) | Transformar o servidor de teste simulado em `npm run dev:simulado` (sem substituir o `npm run dev`) | Sucesso: `frontend/scripts/simulado.ts` sobe um Supabase simulado (dados dos CSVs, em memória) e o Vite apontando para ele; login, Destravar, rascunho e mudança de status testados no Chrome |
 | 56 | 15:01 | Manuela | Claude Code (Claude Sonnet 5.5) | Atualizar o README com as funcionalidades e os comandos para executar o programa | Sucesso: `README.md` com problema, solução, tabela das 7 telas, modo simulado e modo com Supabase, comandos do `frontend/` e limitações; `frontend/README.md` trocado pelo resumo com link |
+| 79 | 16:15 | João Marcelo | Claude Code | Ignorar a pasta .vercel no git | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -519,4 +520,11 @@ sim, transforme em npm run dev:simulado, esse comando sobrescreve o normal?
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 15:01
 ```
 atualiza o readme da aplicação com as funcionalidades e os comandos necessários para a execução do programa.
+```
+
+### #79 — Ignorar a pasta .vercel no git
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 16:15
+```
+Mensagens do chat: "abre o pr do que falta"
+Resultado: o `vercel link` cria a pasta .vercel (vínculo local com o projeto) e mexeu nos .gitignore. Ficou só a linha `.vercel` no .gitignore da raiz; a linha `.env*` que a Vercel acrescentou foi descartada porque anularia a exceção `!.env.example`. Nada além disso estava fora de PR.
 ```
