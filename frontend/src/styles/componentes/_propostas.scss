@@ -1,0 +1,81 @@
+@use '../mixins' as *;
+
+.pc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  .topo-pc {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .nome {
+    font-weight: 650;
+  }
+
+  select,
+  textarea,
+  input[type='date'] {
+    font: inherit;
+    min-height: 44px;
+    padding: 0.3rem 0.6rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    max-width: 100%;
+  }
+}
+
+.cert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+
+  &:first-of-type {
+    border-top: 0;
+  }
+
+  .r {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1rem;
+  }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.1rem 1rem;
+  margin: 0;
+
+  dt {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 0.5rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  @include tablet {
+    grid-template-columns: 10rem 1fr;
+
+    dt {
+      margin-top: 0;
+    }
+  }
+}
