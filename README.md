@@ -24,6 +24,7 @@ uv run ...
 - [Especificação](docs/spec.md)
 - [Histórico de prompts](docs/prompts.md)
 - [Project Charter](docs/charter.md)
+- [Segurança](docs/seguranca.md)
 
 ## Dados
 Somente dados sintéticos (LGPD). Nenhum dado real de beneficiários.
