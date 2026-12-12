@@ -10,6 +10,7 @@
 | 4 | 11:11 | João Marcelo | Claude Code | Atualizar a spec oficial: stack Vite + React + JavaScript com Supabase | `docs/spec.md` substituído pela versão atualizada (back-end gerenciado, RLS, Edge Functions) |
 | 5 | 11:26 | Manuela | Claude Code (Claude Sonnet 5.5) | Instalar React com TypeScript via Vite em `frontend/` e verificar as configurações | Sucesso: `npm install` sem vulnerabilidades; `npm run build`, `npm run lint` e servidor de desenvolvimento (HTTP 200) verificados |
 | 6 | 11:41 | João Marcelo | Claude Code | Sincronizar com a `main`, adotar TypeScript e criar o módulo de regras com testes | `frontend/src/regras/` (normalização, elegibilidade R-01 a R-09, Score, ações para destravar, resumo do dia) e 31 testes do gabarito e dos critérios CA-01 a CA-26; build, lint e testes passando |
+| 7 | 11:49 | João Marcelo | Claude Code | Foco no back-end: regras de orçamento, status, evidências e lembretes | `frontend/src/regras/` ganhou orcamento, status, evidencias e lembretes, com 29 testes (CA-34 a CA-45); 60 testes no total; build e lint passando |
 
 ## Prompts completos
 
@@ -105,4 +106,10 @@ Instale no projeto utilizando vite o react e typescript, verifique se o arquivo 
 ```
 Mensagem do chat: "sim, pode fazer e usa typescript"
 Contexto: respondia à proposta de (1) descartar a spec local desatualizada e trazer a do Pedro, (2) trazer as branches do GitHub e (3) escolher TypeScript no lugar de JavaScript.
+```
+
+### #7 — Foco no back-end: orçamento, status, evidências e lembretes
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 11:49
+```
+Mensagem do chat: "a gnt vai focar no back"
 ```
