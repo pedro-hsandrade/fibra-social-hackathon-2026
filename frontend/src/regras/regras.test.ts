@@ -16,6 +16,7 @@ import {
   parsePublico,
 } from './normalizacao.ts'
 import { acoesParaDestravar, ordenarRecomendadas, resumoDoDia } from './relatorio.ts'
+import { areaDaProposta, sugerirOportunidades } from './sugestoes.ts'
 import type { Analise, Oportunidade } from './tipos.ts'
 
 const HOJE = DATA_REFERENCIA
@@ -152,12 +153,15 @@ describe('2. Elegibilidade (RN-03)', () => {
     const a = analise('OP14')
     expect(a.veredito).toBe('nao_sei')
     expect(textos(a)).toContain('Requisito formal não comprovado: Registro de agente cultural')
+    expect(textos(a)).toContain('Confirme se a OSC tem registro de agente cultural')
+    expect(textos(a).toLowerCase()).not.toMatch(/osc (atende|tem o registro)/)
   })
 
   it('CA-17: "projeto aprovado previamente" = "Não sei"', () => {
     const a = analise('OP04')
     expect(a.veredito).toBe('nao_sei')
     expect(textos(a)).toContain('Projeto aprovado previamente no órgão competente')
+    expect(textos(a)).toContain('É preciso ter um projeto aprovado no órgão antes de captar. Confirme se a OSC já tem.')
   })
 
   it('CA-18: tempo de atuação atendido e requisito descritivo vira "Confirme"', () => {
@@ -253,5 +257,31 @@ describe('4. Relatório da coordenação (RN-06)', () => {
       'OP01', 'OP16', 'OP08', 'OP15', // Depende de ação
       'OP14', 'OP10', 'OP04', // Não sei
     ])
+  })
+})
+
+describe('5. Sugestões para a ideia sem oportunidade (CA-38)', () => {
+  it('a área vem do título da proposta', () => {
+    expect(areaDaProposta('Esporte e cidadania 2027')).toBe('Esporte')
+    expect(areaDaProposta('Oficinas de música e Cultura')).toBe('Cultura')
+    expect(areaDaProposta('Ideia sem tema')).toBeNull()
+    expect(areaDaProposta('')).toBeNull()
+  })
+
+  it('P02 "Esporte e cidadania 2027": OP02, OP16, OP10 e OP04, nesta ordem, sem descartadas', () => {
+    const r = sugerirOportunidades('Esporte e cidadania 2027', editais, analisesTodas)
+    expect(r?.area).toBe('Esporte')
+    expect(r?.sugestoes.map((x) => x.id)).toEqual(['OP02', 'OP16', 'OP10', 'OP04'])
+    expect(r?.sugestoes.map((x) => x.veredito)).toEqual(['atende', 'depende_de_acao', 'nao_sei', 'nao_sei'])
+    expect(r?.sugestoes.every((x) => x.nome.length > 0)).toBe(true)
+  })
+
+  it('oportunidade de Esporte descartada (Não atende) não é sugerida', () => {
+    const editadas = analisesTodas.map((a) => (a.oportunidadeId === 'OP16' ? { ...a, veredito: 'nao_atende' as const } : a))
+    expect(sugerirOportunidades('Esporte e cidadania 2027', editais, editadas)?.sugestoes.map((x) => x.id)).toEqual(['OP02', 'OP10', 'OP04'])
+  })
+
+  it('título sem área conhecida: não sugere nada', () => {
+    expect(sugerirOportunidades('Projeto novo', editais, analisesTodas)).toBeNull()
   })
 })

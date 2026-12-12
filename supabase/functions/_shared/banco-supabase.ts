@@ -43,6 +43,16 @@ export function criarBancoMudarStatus(db: SupabaseClient): BancoMudarStatus {
       if (error) falha('oportunidade', error)
       return data as LinhaOportunidade | null
     },
+    // CA-38: todas as oportunidades da organização (sem as duplicatas), com o código OPxx.
+    async oportunidadesDaOrganizacao(org) {
+      const { data, error } = await db
+        .from('oportunidades')
+        .select('codigo, id, nome, financiador, tipo, campanha_propria, areas, publico_geral, idade_min, idade_max, abrangencia_nivel, abrangencia_valor, valor_min, valor_max, prazo_tipo, prazo_data, requisitos, documentos_exigidos, contrapartida_pct, link_fonte, campos_preenchidos')
+        .eq('organizacao_id', org)
+        .is('duplicata_de', null)
+      if (error) falha('oportunidades', error)
+      return (data ?? []) as unknown as (LinhaOportunidade & { codigo: string })[]
+    },
     async perfil(org) {
       const { data, error } = await db
         .from('perfil_osc')

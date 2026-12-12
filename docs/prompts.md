@@ -60,6 +60,7 @@
 | 54 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Atualizar o `docs/prompts.md` com estes prompts | Prompts #41 a #54 registrados |
 | 55 | 14:57 | Manuela | Claude Code (Claude Sonnet 5.5) | Transformar o servidor de teste simulado em `npm run dev:simulado` (sem substituir o `npm run dev`) | Sucesso: `frontend/scripts/simulado.ts` sobe um Supabase simulado (dados dos CSVs, em memória) e o Vite apontando para ele; login, Destravar, rascunho e mudança de status testados no Chrome |
 | 56 | 15:01 | Manuela | Claude Code (Claude Sonnet 5.5) | Atualizar o README com as funcionalidades e os comandos para executar o programa | Sucesso: `README.md` com problema, solução, tabela das 7 telas, modo simulado e modo com Supabase, comandos do `frontend/` e limitações; `frontend/README.md` trocado pelo resumo com link |
+| 71 | 14:40 | João Marcelo | Claude Code | Itens pequenos CA-16, CA-17 e CA-38 (textos do "Não sei" e sugestão de oportunidades) | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -519,4 +520,11 @@ sim, transforme em npm run dev:simulado, esse comando sobrescreve o normal?
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 15:01
 ```
 atualiza o readme da aplicação com as funcionalidades e os comandos necessários para a execução do programa.
+```
+
+### #71 — Itens pequenos CA-16, CA-17 e CA-38
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:40
+```
+Mensagens do chat: "faz os itens pequenos CA-16, CA-17 e CA-38"
+Resultado: (CA-16/CA-17) a regra R-07 agora diz o que confirmar: "Confirme se a OSC tem registro de agente cultural" (OP14) e "É preciso ter um projeto aprovado no órgão antes de captar. Confirme se a OSC já tem." (OP04), sem nunca afirmar que a OSC atende. (CA-38) novo sugestoes.ts: ao tentar mover a P02 (Ideia, sem oportunidade) para "Em preparação", a Edge Function mudar-status barra e devolve, em faltas e em sugestoes, as oportunidades de Esporte não descartadas na ordem da aba Recomendadas: OP02, OP16, OP10 e OP04. 7 testes novos (233 no total na base da main), build e lint limpos.
 ```

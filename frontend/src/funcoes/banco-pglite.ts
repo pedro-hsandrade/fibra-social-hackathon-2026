@@ -66,6 +66,11 @@ export function bancoPgliteDe(db: PGlite): BancoMudarStatus & { chamadasAplicar:
       )
       return l ?? null
     },
+    oportunidadesDaOrganizacao: (org) =>
+      q(`select codigo, id, nome, financiador, tipo, campanha_propria, areas, publico_geral, idade_min, idade_max,
+                abrangencia_nivel, abrangencia_valor, valor_min, valor_max, prazo_tipo, prazo_data::text as prazo_data,
+                requisitos, documentos_exigidos, contrapartida_pct, link_fonte, campos_preenchidos
+           from public.oportunidades where organizacao_id = $1 and duplicata_de is null`, [org]),
     async perfil(org) {
       const [l] = await q<never>('select * from public.perfil_osc where organizacao_id = $1', [org])
       return l ?? null
