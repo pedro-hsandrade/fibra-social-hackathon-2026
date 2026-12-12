@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AvisoSemNomes } from '../componentes/Avisos.tsx'
 import { useDados } from '../contexto/Dados.tsx'
 import { chamarFuncao } from '../lib/funcoes.ts'
 import type { EvidenciaBanco, PropostaBanco } from '../lib/banco.ts'
@@ -195,6 +196,7 @@ function CartaoProposta({ p }: { p: PropostaBanco }) {
               <br />
               <textarea rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} style={{ width: '100%' }} maxLength={5000} />
             </label>
+            <AvisoSemNomes />
             <div className="row">
               {status === 'Submetida' && (
                 <button type="button" className="btn sec sm" disabled={enviando} onClick={() => void mudar('Reprovada', { motivo })}>

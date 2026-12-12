@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import logo from '../assets/logo.png'
+import { AvisoDadosFicticios } from '../componentes/Avisos.tsx'
 import { useSessao } from '../contexto/Sessao.tsx'
 import { supabaseConfigurado } from '../lib/supabase.ts'
 
@@ -41,6 +42,9 @@ export function Login() {
               {erro}
             </p>
           )}
+          <div style={{ marginTop: '1rem' }}>
+            <AvisoDadosFicticios />
+          </div>
           <button type="submit" className="btn bloco" disabled={enviando || !supabaseConfigurado}>
             {enviando ? 'Entrando…' : 'Entrar'}
           </button>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AvisoSemNomes } from '../componentes/Avisos.tsx'
 import { SeloVeredito } from '../componentes/Selos.tsx'
 import { useDados } from '../contexto/Dados.tsx'
 import type { AtividadeBanco } from '../lib/banco.ts'
@@ -35,7 +36,10 @@ function Secao({ id, titulo, numero, texto, editavel, aoSalvar, aoGerar }: {
       </summary>
       <div className="corpo">
         {editando ? (
-          <textarea value={rascunho} onChange={(e) => setRascunho(e.target.value)} maxLength={20000} aria-label={`Editar ${titulo}`} />
+          <>
+            <textarea value={rascunho} onChange={(e) => setRascunho(e.target.value)} maxLength={20000} aria-label={`Editar ${titulo}`} />
+            <AvisoSemNomes />
+          </>
         ) : (
           <p><Texto texto={texto || '—'} /></p>
         )}
@@ -151,6 +155,7 @@ function Orcamento({ propostaId, organizacao, editavel, oportunidade }: {
       {[...r.avisos, ...(itens.length ? r.erros : [])].map((m) => (
         <div key={m} className="aviso" role="status">{m}</div>
       ))}
+      {editavel && <AvisoSemNomes />}
       {editavel && (
         <div className="pc row">
           <input placeholder="Nome da atividade" aria-label="Nome da atividade" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={300} style={{ font: 'inherit', minHeight: 44, flex: 1, minWidth: '10rem', borderRadius: 10, border: '1px solid var(--line)', padding: '0 .6rem' }} />

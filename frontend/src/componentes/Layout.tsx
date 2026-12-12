@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import logo from '../assets/logo.png'
 import { useDados } from '../contexto/Dados.tsx'
+import { AvisoDadosFicticios } from './Avisos.tsx'
 import { useSessao } from '../contexto/Sessao.tsx'
 
 const ITENS = [
@@ -48,6 +49,7 @@ export function Layout() {
       </header>
       {aberto && <div className="cortina" onClick={() => setAberto(false)} />}
       <main tabIndex={-1}>
+        <AvisoDadosFicticios />
         {estado === 'carregando' && <p className="carregando" role="status">Carregando…</p>}
         {estado === 'erro' && <div className="aviso erro" role="alert">{erro}</div>}
         {estado === 'pronto' && !perfil && (

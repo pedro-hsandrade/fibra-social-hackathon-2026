@@ -84,3 +84,20 @@ summary.sm {
     }
   }
 }
+
+// Avisos fixos de privacidade (dados fictícios e proibição de nomes).
+.faixa-ficticia {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.dica {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
