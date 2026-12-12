@@ -40,6 +40,7 @@
 | 34 | 13:37 | Manuela | Claude Code (Claude Sonnet 5.5) | Tornar o cartão de Destravar clicável, com as OPs a liberar dentro dele, em vez de só as OPs serem clicáveis | Sucesso: `docs/design/telas.html` com cartões que abrem e fecham, OPs listadas dentro com nome e veredito e botão "Marcar como feita" no fim; sem commit e sem push |
 | 35 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 | 36 | 14:00 | João Marcelo | Claude Code | Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57) | Ver o prompt completo |
+| 39 | 14:28 | João Marcelo | Claude Code | Regra do painel "Prazos e propostas" (CA-42, CA-45, CA-38) | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -356,4 +357,11 @@ Faça com que a paleta de cores do site siga o mesmo padrão de cores da logo.
 ```
 Mensagens do chat: "compara a main com a feat/backend" / "pode começar" / "segue com a correção" / "nao esquece dos prompts"
 Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensível na IA e o gerar-rascunho ainda enviava nome, cidade, orçamento e valores. Criado privacidade-ia.ts (pacote pseudonimizado com [NOME_OSC], [CIDADE], [UF]; recolocação dos marcadores; limpeza de CNPJ, e-mail, telefone e R$ no texto livre; sem financiador nem valores de projetos anteriores), verificação da resposta sem os valores da OSC, interruptor "Usar IA" (perfil_osc.usar_ia, migração 20261212120500) e 16 testes novos (CA-57). Total: 227 testes.
+```
+
+### #39 — Regra do painel (CA-42)
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:28
+```
+Mensagens do chat: "monta o passo a passo do supabase" (com a lista de prioridades da revisão colada) / "começa pelo CA-42 do painel"
+Resultado: `frontend/src/regras/painel.ts` (`montarPainel`): função pura que devolve os itens do painel na ordem da spec (🔴 atrasado, 🟠 até 7 dias, 🟡 até 30 dias, avisos sem data), com documentos vencidos ou a vencer, inscrições de oportunidades acompanhadas ou com proposta ativa, prestações de contas com o roteiro de evidências, propostas sem oportunidade/responsável, botão de ação por item, linhas do "Enviar no Telegram" e "Tudo em dia por aqui.". 25 testes novos reproduzem o CA-42 de 12/12/2026 (Estadual vencida, FGTS em 8 dias, P03 em 19 dias, aviso da P02, OP01 fora), o CA-45 e o CA-38. Total: 252 testes.
 ```
