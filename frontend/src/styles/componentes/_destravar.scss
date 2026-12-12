@@ -1,0 +1,103 @@
+@use '../mixins' as *;
+
+.acao {
+  @include cartao;
+  position: relative;
+  padding: 0.9rem 1rem;
+
+  &.feita {
+    opacity: 0.92;
+    border-color: var(--ok);
+  }
+
+  > summary {
+    cursor: pointer;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+    min-height: 48px;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '▾';
+      position: absolute;
+      right: 1rem;
+      color: var(--muted);
+    }
+
+    @include tablet {
+      grid-template-columns: 7rem 1fr auto;
+      align-items: center;
+      gap: 0.4rem 1rem;
+      padding-right: 1.5rem;
+    }
+  }
+
+  &[open] > summary::after {
+    content: '▴';
+  }
+
+  .data {
+    font-weight: 700;
+
+    small {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.8rem;
+      margin-left: 0.4rem;
+
+      @include tablet {
+        display: block;
+        margin-left: 0;
+      }
+    }
+  }
+
+  .oque {
+    font-weight: 600;
+  }
+
+  .dentro {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--line);
+  }
+}
+
+.alvos {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.alvo-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.acao-botoes {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+
+  .btn:not(.sm) {
+    min-width: 11rem;
+  }
+}

@@ -5,16 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:simulado": "node scripts/simulado.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "carga": "node scripts/carregar.ts"
+    "carga": "node scripts/carregar.ts",
+    "roteiro:p01": "node scripts/roteiro-p01.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -25,6 +28,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
     "papaparse": "^5.7.1",
+    "sass": "^1.109.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

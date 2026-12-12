@@ -1,0 +1,37 @@
+// Paleta da logo da Casa da Criança Marcelo Asfora.
+// Azul-marinho = destaque, verde = ok, laranja = ação, rosa = não.
+// Contraste mínimo WCAG AA (texto sobre fundo ≥ 4,5:1). Para trocar a paleta, edite só este arquivo.
+
+$cores: (
+  'bg': #f2f7fd,
+  'surface': #fff,
+  'line': #d3deee,
+  'text': #1f2542,
+  'muted': #555d78,
+  'accent': #3d4b94,
+  'on-accent': #fff,
+  'accent-soft': #e6eaf7,
+  'focus': #0b5cc0,
+  'ok': #1b6e2c,
+  'ok-bg': #e1f3e4,
+  'acao': #8a4a00,
+  'acao-bg': #fdecd2,
+  'nsei': #3d4b94,
+  'nsei-bg': #e6eaf7,
+  'nao': #a00e5c,
+  'nao-bg': #fbe3ef,
+  'alerta': #8a4a00,
+);
+
+// Vereditos: nome da classe e variáveis de cor usadas pelo selo.
+$vereditos: ('ok', 'acao', 'nsei', 'nao');
+
+// Pontos de quebra (mobile first).
+$bp-tablet: 640px;
+$bp-desktop: 900px;
+
+:root {
+  @each $nome, $valor in $cores {
+    --#{$nome}: #{$valor};
+  }
+}

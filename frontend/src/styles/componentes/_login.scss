@@ -1,0 +1,90 @@
+@use '../mixins' as *;
+
+.login {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+
+  .lado {
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 1.6rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      margin-bottom: 0.4rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    p {
+      opacity: 0.92;
+    }
+  }
+
+  .formulario {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.25rem;
+  }
+
+  .caixa {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 0.9rem 0 0.25rem;
+  }
+
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+    min-height: 50px;
+    padding: 0.4rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+
+    &::placeholder {
+      color: var(--muted);
+    }
+  }
+
+  .btn {
+    margin-top: 1.1rem;
+  }
+
+  @include tablet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    .lado {
+      padding: 3rem 2.5rem;
+      justify-content: center;
+      gap: 0.7rem;
+
+      h1 {
+        font-size: 1.9rem;
+      }
+    }
+
+    .formulario {
+      align-items: center;
+      padding: 2rem;
+    }
+  }
+}

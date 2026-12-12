@@ -1,0 +1,103 @@
+@use '../mixins' as *;
+
+.card {
+  @include cartao;
+  padding: 0.9rem 1rem;
+}
+
+.aviso {
+  border-left: 4px solid var(--alerta);
+  background: var(--acao-bg);
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+
+  &.erro {
+    border-left-color: var(--nao);
+    background: var(--nao-bg);
+  }
+}
+
+.faltas {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.carregando {
+  color: var(--muted);
+  padding: 1rem 0;
+}
+
+.regras {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+
+    &:first-child {
+      border-top: 0;
+    }
+
+    @include tablet {
+      grid-template-columns: 8rem 1fr;
+      gap: 0.2rem 0.9rem;
+    }
+  }
+}
+
+.regra-nome {
+  font-weight: 600;
+}
+
+summary.sm {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.barra-fixa {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 0.6rem 0;
+  box-shadow: 0 -10px 10px -6px var(--bg);
+
+  .btn {
+    width: 100%;
+  }
+
+  @include tablet {
+    position: static;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+
+    .btn {
+      width: auto;
+    }
+  }
+}
+
+// Avisos fixos de privacidade (dados fictícios e proibição de nomes).
+.faixa-ficticia {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.dica {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
