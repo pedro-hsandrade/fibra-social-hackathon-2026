@@ -512,9 +512,9 @@ Os **lembretes de prazo saem pelo Telegram**. O e-mail **não** manda lembrete a
 
 ## 15. Arquitetura e custos (Critério 3)
 
-> **Stack decidida pelo time:** Vite + React + JavaScript. A spec exige também os RNF acima; o Supabase é a recomendação para atender a eles.
+> **Stack decidida pelo time:** Vite + React + TypeScript. A spec exige também os RNF acima; o Supabase é a recomendação para atender a eles.
 
-**Decidida pelo time: Vite + React + JavaScript no front-end, com Supabase como back-end gerenciado**
+**Decidida pelo time: Vite + React + TypeScript no front-end, com Supabase como back-end gerenciado**
 
 **Por que o React sozinho não basta.** Um app Vite + React roda **no navegador da usuária**. Sozinho, ele **não consegue**:
 - guardar chaves secretas: a chave da IA e a do e-mail ficariam visíveis para qualquer pessoa;
@@ -525,10 +525,10 @@ Por isso, o React é combinado com um **back-end gerenciado**: sem servidor para
 
 | Camada | Tecnologia | O que faz |
 |---|---|---|
-| **Front-end** | **Vite + React + JavaScript**, React Router e CSS responsivo | Telas, formulários e cálculo instantâneo de veredito e Score para exibir. Hospedado como site estático (por exemplo, Vercel, Netlify ou Cloudflare Pages, no plano gratuito) |
+| **Front-end** | **Vite + React + TypeScript**, React Router e CSS responsivo | Telas, formulários e cálculo instantâneo de veredito e Score para exibir. Hospedado como site estático (por exemplo, Vercel, Netlify ou Cloudflare Pages, no plano gratuito) |
 | **Login** | **Supabase Auth** | Login por e-mail e senha, recuperação de senha por e-mail e sessões. **Não escrevemos autenticação do zero** |
 | **Banco** | **Supabase (PostgreSQL)** com **RLS** (*Row Level Security*) | Cada linha tem `organizacao_id`. As políticas RLS garantem que **cada usuário só vê os dados da própria OSC** e bloqueiam qualquer acesso sem login **no banco** (RN-13, RNF-06) |
-| **Funções no servidor** | **Supabase Edge Functions** (JavaScript) | `gerar-rascunho`: chama a IA, com a chave guardada só no servidor e o plano B. `mudar-status`: valida as transições e o perfil (RN-09), e é a palavra final. `enviar-lembretes`: verificação diária, sem duplicar, pelo Telegram, com reserva por e-mail para os críticos (RN-11). `enviar-resumo-semanal`: e-mail de toda segunda (RN-11A). O e-mail de formalização sai de `mudar-status` (RN-11A). `telegram-webhook`: recebe o Iniciar e o /parar do bot e grava o vínculo |
+| **Funções no servidor** | **Supabase Edge Functions** (TypeScript) | `gerar-rascunho`: chama a IA, com a chave guardada só no servidor e o plano B. `mudar-status`: valida as transições e o perfil (RN-09), e é a palavra final. `enviar-lembretes`: verificação diária, sem duplicar, pelo Telegram, com reserva por e-mail para os críticos (RN-11). `enviar-resumo-semanal`: e-mail de toda segunda (RN-11A). O e-mail de formalização sai de `mudar-status` (RN-11A). `telegram-webhook`: recebe o Iniciar e o /parar do bot e grava o vínculo |
 | **Agendamento** | Agendador do Supabase (`pg_cron`) | Chama `enviar-lembretes` todo dia às 8h e `enviar-resumo-semanal` toda segunda às 8h, horário de Recife |
 | **E-mail** | **Resend** (plano gratuito: 3.000 e-mails por mês, 100 por dia), chamado por API pelas Edge Functions. A chave fica só nos segredos das funções | Resumo semanal, formalização e reserva dos lembretes críticos. O e-mail nativo do Supabase serve só para o login (confirmação e troca de senha): tem limite de poucos envios por hora e não é feito para e-mails do app. Na demo, sem domínio próprio, o Resend envia para o e-mail da conta criadora, que será a conta da OSC; em produção, a OSC verifica o domínio dela |
 | **IA** | LLM permitido pelo edital, atrás de uma interface | Rascunho (P0) e extração (P1), com o plano B de modelo de texto |
@@ -536,11 +536,11 @@ Por isso, o React é combinado com um **back-end gerenciado**: sem servidor para
 **Organização do código (para ser fácil de manter):**
 ```
 src/
-  regras/          ← JavaScript puro (sem React, sem Supabase): normalização, R-01 a R-09,
+  regras/          ← TypeScript puro (sem React, sem Supabase): normalização, R-01 a R-09,
                      Score, ações para destravar, status e lembretes
-    config.js      ← pesos, faixas, limiares, áreas, palavras-chave, faixas etárias (RNF-07)
-    *.test.js      ← testes com Vitest, um para cada critério da seção 13
-  integracoes/     ← supabase.js, ia.js, email.js, telegram.js (trocar fornecedor = mudar só aqui)
+    config.ts      ← pesos, faixas, limiares, áreas, palavras-chave, faixas etárias (RNF-07)
+    *.test.ts      ← testes com Vitest, um para cada critério da seção 13
+  integracoes/     ← supabase.ts, ia.ts, email.ts, telegram.ts (trocar fornecedor = mudar só aqui)
   paginas/         ← Inicio (relatório), Oportunidades, Oportunidade, Proposta, Avisos, Login
   componentes/     ← Card, Selo, Veredito, Botões, Formulários
 supabase/
@@ -637,7 +637,7 @@ O resumo semanal por e-mail, toda segunda às 8h, abre esse ritual.
 ## 18. Perguntas em aberto (não bloqueiam o início do código, exceto a 1)
 
 1. **[BLOQUEANTE para a US-04] Qual LLM usar e quem tem a chave?** (watsonx da organização, chave própria ou outra.) Até lá, o plano B (modelo de texto) garante a demo.
-2. Stack: **Vite + React + JavaScript (decidido)**. Falta o João confirmar o back-end gerenciado (Supabase recomendado, seção 15) e criar o projeto no plano gratuito.
+2. Stack: **Vite + React + TypeScript (decidido)**. Falta o João confirmar o back-end gerenciado (Supabase recomendado, seção 15) e criar o projeto no plano gratuito.
 3. Nome da solução: "Capta Certo" é provisório.
 4. Validar com a OSC (todos ajustáveis na configuração):
    - os pesos do Score;
@@ -668,7 +668,7 @@ O resumo semanal por e-mail, toda segunda às 8h, abre esse ritual.
 | 15 | Como ordenar | Veredito → Score → prazo. O valor fica como filtro | §9 |
 | 16 | Armadilhas dos dados | OP11 agrupada · OP03 descartada com motivo · OP10 "não sei" · OP13 em Campanhas · OP18 Sempre aberta · OP05 não atende · indicador vazio = `[PREENCHER]` | §11, §12 |
 | 17 | Casos de teste | 56 critérios, cobrindo caminho feliz, erro, dado faltando e fora de escopo | §13 |
-| 18 | Stack e custo | Vite + React + JavaScript + Supabase (Auth, PostgreSQL, Edge Functions), de R$ 0 a poucos reais por mês | §15 |
+| 18 | Stack e custo | Vite + React + TypeScript + Supabase (Auth, PostgreSQL, Edge Functions), de R$ 0 a poucos reais por mês | §15 |
 | 19 | Quem mantém | A coordenação (30 min por semana) + um voluntário de TI de vez em quando | §15 |
 | 20 | Ritual | "Segunda da captação" | §16 |
 | 21 | Quem responde as perguntas em aberto | LLM e chave: Pedro com a organização. Stack: João. Nome: o time. Validações com a OSC: Ana Beatriz | §18 |
