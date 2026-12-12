@@ -1,0 +1,17 @@
+# Segredos (chaves do watsonx Orchestrate, Twilio, IBM Cloud): nunca versionar
+.env
+.env.*
+!.env.example
+
+# Python / uv
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
