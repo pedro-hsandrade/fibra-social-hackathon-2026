@@ -51,7 +51,7 @@ beforeAll(async () => {
       ('${ORG_A}', 'P01', 'Proposta da A'), ('${ORG_B}', 'P01', 'Proposta da B');
     insert into public.envios (organizacao_id, chave, canal) values ('${ORG_A}', 'prestacao:P03:30', 'telegram');
     insert into public.telegram_codigos (codigo, usuario_id, organizacao_id, expira_em)
-      values ('abc', '${USER_A}', '${ORG_A}', now() + interval '15 minutes');
+      values ('codigo-de-teste-com-32-caracteres', '${USER_A}', '${ORG_A}', now() + interval '15 minutes');
   `)
 })
 
@@ -66,7 +66,8 @@ describe('migrações do Supabase', () => {
     expect(r.rows.map((x) => x.table_name)).toEqual(
       expect.arrayContaining([
         'atividades_orcamento', 'avisos_config', 'documentos', 'envios', 'evidencias', 'historico_status',
-        'membros', 'oportunidades', 'organizacoes', 'perfil_osc', 'propostas', 'telegram_codigos',
+        'historico_projetos', 'indicadores_atendimento', 'membros', 'oportunidades', 'organizacoes', 'perfil_osc',
+        'propostas', 'telegram_codigos',
       ]),
     )
   })
@@ -193,5 +194,91 @@ describe('migrações do Supabase', () => {
     ).rejects.toThrow(/duplicate key/)
     // Outro canal para o mesmo item é permitido.
     await db.query(`insert into public.envios (organizacao_id, chave, canal) values ('${ORG_A}', 'prestacao:P03:30', 'email')`)
+  })
+})
+
+describe('segurança reforçada', () => {
+  const idDe = async (tabela: string, org: string, coluna = 'codigo', valor = '') =>
+    (await db.query<{ id: string }>(`select id from public.${tabela} where organizacao_id = '${org}'${valor ? ` and ${coluna} = '${valor}'` : ''} limit 1`)).rows[0].id
+
+  it('uma proposta não pode apontar para a oportunidade de outra organização', async () => {
+    const opB = await idDe('oportunidades', ORG_B, 'codigo', 'OP01')
+    await expect(
+      db.query(`insert into public.propostas (organizacao_id, codigo, titulo, oportunidade_id) values ('${ORG_A}', 'P30', 'x', '${opB}')`),
+    ).rejects.toThrow(/foreign key/)
+  })
+
+  it('orçamento, evidência e histórico só aceitam proposta da própria organização', async () => {
+    const propB = await idDe('propostas', ORG_B)
+    await expect(
+      db.query(`insert into public.atividades_orcamento (organizacao_id, proposta_id, nome, valor) values ('${ORG_A}', '${propB}', 'x', 10)`),
+    ).rejects.toThrow(/foreign key/)
+    await expect(
+      db.query(`insert into public.evidencias (organizacao_id, proposta_id, chave, escopo, descricao) values ('${ORG_A}', '${propB}', 'k', 'geral', 'x')`),
+    ).rejects.toThrow(/foreign key/)
+    await expect(
+      db.query(`insert into public.historico_status (organizacao_id, proposta_id, de, para) values ('${ORG_A}', '${propB}', 'Ideia', 'Submetida')`),
+    ).rejects.toThrow(/foreign key/)
+  })
+
+  it('avisos e códigos do Telegram só existem para um membro da própria organização', async () => {
+    await expect(
+      db.query(`insert into public.avisos_config (usuario_id, organizacao_id) values ('${USER_B}', '${ORG_A}')`),
+    ).rejects.toThrow(/foreign key/)
+    await expect(
+      db.query(`insert into public.telegram_codigos (codigo, usuario_id, organizacao_id, expira_em) values ('0123456789abcdef0123', '${USER_B}', '${ORG_A}', now())`),
+    ).rejects.toThrow(/foreign key/)
+  })
+
+  it('apagar a oportunidade solta a proposta sem apagar a organização dela', async () => {
+    const op = await idDe('oportunidades', ORG_A, 'codigo', 'OP01')
+    await db.exec(`delete from public.oportunidades where id = '${op}'`)
+    const r = await db.query<{ organizacao_id: string; oportunidade_id: string | null }>(
+      `select organizacao_id, oportunidade_id from public.propostas where organizacao_id = '${ORG_A}' and codigo = 'P21'`,
+    )
+    expect(r.rows[0]).toEqual({ organizacao_id: ORG_A, oportunidade_id: null })
+  })
+
+  it('limites de tamanho e formato barram abuso', async () => {
+    const grande = 'x'.repeat(20001)
+    await expect(
+      db.query(`insert into public.oportunidades (organizacao_id, codigo, nome, requisitos) values ('${ORG_A}', 'OP60', 'x', '${grande}')`),
+    ).rejects.toThrow(/check/)
+    await expect(
+      db.query(`insert into public.oportunidades (organizacao_id, codigo, nome, link_fonte) values ('${ORG_A}', 'OP61', 'x', 'javascript:alert(1)')`),
+    ).rejects.toThrow(/check/)
+    const rascunhoGigante = JSON.stringify({ t: 'y'.repeat(300000) })
+    await expect(
+      db.query(`update public.propostas set rascunho = $1::jsonb where organizacao_id = '${ORG_A}'`, [rascunhoGigante]),
+    ).rejects.toThrow(/check/)
+    await expect(
+      db.query(`update public.avisos_config set email_resumo = 'não é um e-mail' where usuario_id = '${USER_A}'`),
+    ).rejects.toThrow(/check/)
+  })
+
+  it('o histórico de projetos e os indicadores também são isolados por organização', async () => {
+    await db.exec(`
+      insert into public.indicadores_atendimento (organizacao_id, ano, programa, criancas_atendidas) values
+        ('${ORG_A}', 2026, 'Reforço da A', 72), ('${ORG_B}', 2026, 'Reforço da B', 10);
+      insert into public.historico_projetos (organizacao_id, ano, projeto) values ('${ORG_B}', 2024, 'Projeto da B');
+    `)
+    const a = await como('authenticated', USER_A, () => db.query<{ programa: string }>('select programa from public.indicadores_atendimento'))
+    expect(a.rows.map((r) => r.programa)).toEqual(['Reforço da A'])
+    const h = await como('authenticated', USER_A, () => db.query('select * from public.historico_projetos'))
+    expect(h.rows).toEqual([])
+    await expect(
+      como('anon', null, () => db.query('select * from public.indicadores_atendimento')),
+    ).rejects.toThrow(/permission denied/)
+  })
+
+  it('tabela criada depois das migrações nasce fechada para anon e authenticated', async () => {
+    await db.exec(`create table public.tabela_futura (id int)`)
+    await expect(como('anon', null, () => db.query('select * from public.tabela_futura'))).rejects.toThrow(/permission denied/)
+    await expect(como('authenticated', USER_A, () => db.query('select * from public.tabela_futura'))).rejects.toThrow(/permission denied/)
+  })
+
+  it('anon e authenticated não executam funções do banco além da minha_organizacao', async () => {
+    await expect(como('anon', null, () => db.query('select public.minha_organizacao()'))).rejects.toThrow(/permission denied/)
+    await expect(como('authenticated', USER_A, () => db.query('select public.definir_atualizado_em()'))).rejects.toThrow(/permission denied/)
   })
 })

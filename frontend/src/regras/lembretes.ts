@@ -1,7 +1,7 @@
 // RN-11: quais lembretes saem hoje. Função pura: quem envia (Telegram, e-mail) é a Edge Function.
 // O mesmo item + limiar + canal nunca recebe dois envios: a chave de deduplicação é calculada aqui.
 
-import { diasEntre, formatarDiaMes } from './utils'
+import { diasEntre, formatarDiaMes } from './utils.ts'
 
 export type TipoLembrete = 'inscricao' | 'documento' | 'prestacao'
 export type Canal = 'telegram' | 'email'

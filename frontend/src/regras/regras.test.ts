@@ -4,9 +4,9 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { lerCsv } from './carga'
-import { DATA_REFERENCIA } from './config'
-import { analisarOportunidade, extrairExigencias } from './elegibilidade'
+import { lerCsv } from './carga.ts'
+import { DATA_REFERENCIA } from './config.ts'
+import { analisarOportunidade, extrairExigencias } from './elegibilidade.ts'
 import {
   agruparDuplicatas,
   normalizarDocumentos,
@@ -14,9 +14,9 @@ import {
   normalizarPerfil,
   parsePrazo,
   parsePublico,
-} from './normalizacao'
-import { acoesParaDestravar, ordenarRecomendadas, resumoDoDia } from './relatorio'
-import type { Analise, Oportunidade } from './tipos'
+} from './normalizacao.ts'
+import { acoesParaDestravar, ordenarRecomendadas, resumoDoDia } from './relatorio.ts'
+import type { Analise, Oportunidade } from './tipos.ts'
 
 const HOJE = DATA_REFERENCIA
 

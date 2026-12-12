@@ -1,7 +1,7 @@
 // RN-06: relatório da coordenação (ordem da lista, ações para destravar e resumo do dia).
 
-import { ROTULOS_DOCUMENTOS } from './config'
-import type { AcaoDestravar, Analise, ChaveDocumento, Documento, ResumoDoDia } from './tipos'
+import { ROTULOS_DOCUMENTOS } from './config.ts'
+import type { AcaoDestravar, Analise, ChaveDocumento, Documento, ResumoDoDia } from './tipos.ts'
 
 const ORDEM_VEREDITO: Record<string, number> = { atende: 0, depende_de_acao: 1, nao_sei: 2 }
 

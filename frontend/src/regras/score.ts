@@ -1,9 +1,9 @@
 // RN-04: Score de compatibilidade (0 a 100). Não usa documentos: eles já estão no veredito.
 
-import { abrangenciaCombina, sobreposicao } from './comum'
-import { CONFIG } from './config'
-import type { CriterioScore, FaixaScore, Oportunidade, PerfilOsc, Score } from './tipos'
-import { arredondar } from './utils'
+import { abrangenciaCombina, sobreposicao } from './comum.ts'
+import { CONFIG } from './config.ts'
+import type { CriterioScore, FaixaScore, Oportunidade, PerfilOsc, Score } from './tipos.ts'
+import { arredondar } from './utils.ts'
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',')
 

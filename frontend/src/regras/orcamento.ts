@@ -1,7 +1,7 @@
 // RN-08: orçamento por atividade.
 
-import type { Oportunidade } from './tipos'
-import { formatarReais } from './utils'
+import type { Oportunidade } from './tipos.ts'
+import { formatarReais } from './utils.ts'
 
 export interface Atividade {
   nome: string

@@ -1,10 +1,10 @@
 // Testes de orçamento, status, evidências e lembretes (seção 13.5 da spec: CA-34 a CA-49).
 
 import { describe, expect, it } from 'vitest'
-import { gerarChecklist, checklistCompleto } from './evidencias'
-import { canaisDoLembrete, lembretesDevidos, type ItemComPrazo } from './lembretes'
-import { validarOrcamento, type Atividade } from './orcamento'
-import { validarTransicao, geraEmailDeFormalizacao, type ContextoTransicao } from './status'
+import { gerarChecklist, checklistCompleto } from './evidencias.ts'
+import { canaisDoLembrete, lembretesDevidos, type ItemComPrazo } from './lembretes.ts'
+import { validarOrcamento, type Atividade } from './orcamento.ts'
+import { validarTransicao, geraEmailDeFormalizacao, type ContextoTransicao } from './status.ts'
 
 const HOJE = '2026-12-12'
 const atv = (nome: string, valor: number): Atividade => ({ nome, descricao: '', valor })

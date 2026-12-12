@@ -1,8 +1,8 @@
 // RN-01: transforma o texto dos CSVs (ou do formulário) em campos estruturados.
 
-import { AREAS, AREAS_APELIDOS, FAIXAS_LEGAIS, NOMES_DOCUMENTOS, REGIOES } from './config'
-import type { Abrangencia, Documento, Oportunidade, PerfilOsc, Prazo } from './tipos'
-import { normalizar } from './utils'
+import { AREAS, AREAS_APELIDOS, FAIXAS_LEGAIS, NOMES_DOCUMENTOS, REGIOES } from './config.ts'
+import type { Abrangencia, Documento, Oportunidade, PerfilOsc, Prazo } from './tipos.ts'
+import { normalizar } from './utils.ts'
 
 export type LinhaBruta = Record<string, string>
 

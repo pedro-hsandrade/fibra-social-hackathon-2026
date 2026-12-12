@@ -1,6 +1,6 @@
-export * from './tipos'
-export * from './config'
-export { lerCsv } from './carga'
+export * from './tipos.ts'
+export * from './config.ts'
+export { lerCsv } from './carga.ts'
 export {
   agruparDuplicatas,
   normalizarDocumentos,
@@ -11,11 +11,12 @@ export {
   parseContrapartida,
   parsePrazo,
   parsePublico,
-} from './normalizacao'
-export { analisarOportunidade, extrairExigencias } from './elegibilidade'
-export { calcularScore, faixaDoScore } from './score'
-export { acoesParaDestravar, ordenarRecomendadas, resumoDoDia } from './relatorio'
-export * from './orcamento'
-export * from './evidencias'
-export * from './status'
-export * from './lembretes'
+} from './normalizacao.ts'
+export { analisarOportunidade, extrairExigencias } from './elegibilidade.ts'
+export { calcularScore, faixaDoScore } from './score.ts'
+export { acoesParaDestravar, ordenarRecomendadas, resumoDoDia } from './relatorio.ts'
+export * from './orcamento.ts'
+export * from './evidencias.ts'
+export * from './status.ts'
+export * from './lembretes.ts'
+export * from './montar-carga.ts'

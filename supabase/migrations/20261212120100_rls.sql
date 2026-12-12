@@ -5,7 +5,13 @@
 -- Atenção: tabela criada depois destas migrações precisa de RLS, policies e grants próprios.
 
 revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
 revoke all on all functions in schema public from public, anon, authenticated;
+
+-- E o que for criado DEPOIS destas migrações também nasce fechado (sem acesso para anon e authenticated).
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke all on functions from public, anon, authenticated;
 
 -- Organização do usuário logado. security definer para a policy não depender de ler "membros".
 create function public.minha_organizacao() returns uuid
@@ -25,6 +31,8 @@ alter table public.perfil_osc enable row level security;
 alter table public.documentos enable row level security;
 alter table public.oportunidades enable row level security;
 alter table public.propostas enable row level security;
+alter table public.historico_projetos enable row level security;
+alter table public.indicadores_atendimento enable row level security;
 alter table public.atividades_orcamento enable row level security;
 alter table public.historico_status enable row level security;
 alter table public.evidencias enable row level security;
@@ -98,3 +106,16 @@ create policy avisos_acesso on public.avisos_config
   with check (usuario_id = (select auth.uid()));
 grant select on public.avisos_config to authenticated;
 grant update (tipos_ligados, email_resumo) on public.avisos_config to authenticated;
+
+-- Histórico de projetos e indicadores: insumos do rascunho, editáveis pela própria OSC.
+create policy historico_projetos_acesso on public.historico_projetos
+  for all to authenticated
+  using (organizacao_id = public.minha_organizacao())
+  with check (organizacao_id = public.minha_organizacao());
+grant select, insert, update, delete on public.historico_projetos to authenticated;
+
+create policy indicadores_acesso on public.indicadores_atendimento
+  for all to authenticated
+  using (organizacao_id = public.minha_organizacao())
+  with check (organizacao_id = public.minha_organizacao());
+grant select, insert, update, delete on public.indicadores_atendimento to authenticated;

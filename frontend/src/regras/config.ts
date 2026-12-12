@@ -1,6 +1,6 @@
 // Tudo o que pode mudar sem mexer na lógica fica aqui (RNF-07).
 
-import type { ChaveDocumento } from './tipos'
+import type { ChaveDocumento } from './tipos.ts'
 
 // "Hoje" do cenário. Na demo e nos testes é 12/12/2026; em produção, passe a data real.
 export const DATA_REFERENCIA = '2026-12-12'

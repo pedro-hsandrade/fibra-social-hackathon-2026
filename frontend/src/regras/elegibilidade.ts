@@ -1,15 +1,15 @@
 // RN-03: regras de elegibilidade R-01 a R-09 e veredito geral.
 // O veredito responde "posso me inscrever?". O Score (score.ts) responde "combina com a gente?".
 
-import { abrangenciaCombina, localCombina, sobreposicao } from './comum'
+import { abrangenciaCombina, localCombina, sobreposicao } from './comum.ts'
 import {
   CERTIDOES_NEGATIVAS,
   CONFIG,
   PALAVRAS_FORMAIS,
   PALAVRAS_PROPOSTA,
   ROTULOS_DOCUMENTOS,
-} from './config'
-import { calcularScore } from './score'
+} from './config.ts'
+import { calcularScore } from './score.ts'
 import type {
   Analise,
   ChaveDocumento,
@@ -21,7 +21,7 @@ import type {
   PerfilOsc,
   Resultado,
   ResultadoRegra,
-} from './tipos'
+} from './tipos.ts'
 import {
   anoDe,
   diasEntre,
@@ -30,7 +30,7 @@ import {
   formatarReais,
   normalizar,
   somarDias,
-} from './utils'
+} from './utils.ts'
 
 // ---------- Texto do edital -> exigências ----------
 

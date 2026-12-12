@@ -1,8 +1,8 @@
 // RN-09: status da proposta. Esta é a "palavra final": a Edge Function mudar-status chama
 // validarTransicao antes de gravar, e a tela usa o mesmo código para explicar o que falta.
 
-import type { ResultadoOrcamento } from './orcamento'
-import type { Resultado } from './tipos'
+import type { ResultadoOrcamento } from './orcamento.ts'
+import type { Resultado } from './tipos.ts'
 
 export type StatusProposta =
   | 'Ideia'

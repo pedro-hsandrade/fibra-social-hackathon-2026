@@ -1,7 +1,7 @@
 // Comparações usadas por mais de uma regra (elegibilidade e score).
 
-import type { Abrangencia, Oportunidade, PerfilOsc } from './tipos'
-import { normalizar } from './utils'
+import type { Abrangencia, Oportunidade, PerfilOsc } from './tipos.ts'
+import { normalizar } from './utils.ts'
 
 export interface Sobreposicao {
   de: number
