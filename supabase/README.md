@@ -30,6 +30,7 @@ supabase secrets set TELEGRAM_BOT_USERNAME="<nome do bot, sem @>"
 supabase secrets set APP_URL="https://SEU-APP.vercel.app"
 supabase secrets set EMAIL_REMETENTE="Capta Certo <onboarding@resend.dev>"
 supabase secrets set ANTHROPIC_API_KEY="<chave da Anthropic>"   # sem ela o rascunho sai pelo modelo de texto
+supabase secrets set MODELO_IA=claude-haiku-5-5                  # opcional; padrão Haiku 5.5. Outras opções: claude-sonnet-5-5, claude-opus-5-5
 supabase secrets set LIMITE_GERACOES_DIA="30"                     # opcional: gerações com IA por organização por dia
 supabase secrets set DATA_REFERENCIA="2026-12-12"   # só na demo; apague depois
 ```
@@ -113,7 +114,7 @@ Limitação do resumo: "documentos atualizados" e "rascunhos gerados" (RN-11A) a
 
 ## Rascunho com o Claude (`gerar-rascunho`)
 
-- **Modelo:** `claude-opus-5-5`, esforço baixo, sem ferramentas (só devolve texto). Se um classificador de segurança recusar, a API tenta outro modelo sozinha (`fallbacks`); se ainda assim falhar, a seção sai pelo modelo de texto.
+- **Modelo:** padrão `claude-haiku-5-5` (US$ 0,10 / 0,50 por milhão de tokens, 1M de contexto), esforço baixo, sem ferramentas (só devolve texto). Cada chamada tem cerca de 2,4 mil tokens, então o tamanho do contexto não pesa: o preço por token pesa. Para trocar, sem mexer no código: `supabase secrets set MODELO_IA=claude-sonnet-5-5` (US$ 2 / 10; ou `claude-opus-5-5`, US$ 4 / 20). Nome fora dessa lista volta ao padrão. Sonnet e Opus têm o recurso `fallbacks` (se um classificador de segurança recusar, a API tenta outro modelo); o Haiku não, e uma recusa nele faz a seção sair pelo modelo de texto.
 - **O que passa pela IA:** carta, objetivos, público, justificativa, atividades e indicadores (6 chamadas em paralelo). Orçamento, cronograma e roteiro de evidências saem sempre do modelo de texto, porque são números e listas exatos.
 - **Barreiras (RN-07):** o texto da IA só vale se não trouxer número que não esteja nos dados e não tiver frase proibida; se falhar, aquela seção volta para o modelo de texto. O texto do edital vai dentro de `<dados>`, como dado e não como instrução.
 - **Plano B:** sem chave, IA fora do ar, resposta lenta (55 s) ou limite diário atingido: rascunho por modelo de texto com o aviso "Rascunho gerado sem IA". Nenhum status muda.

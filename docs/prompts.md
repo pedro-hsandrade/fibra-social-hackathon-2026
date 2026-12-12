@@ -155,3 +155,10 @@ Resultado: 3 funções novas (a conectar-telegram foi acrescentada porque o webh
 Mensagens do chat: "faz o commit e manda pra feat/backend" / "usa o claude pro rascunho"
 Resultado: Edge Function gerar-rascunho (Claude claude-opus-5-5 + plano B por modelo de texto), limite diário de gerações, 3 funções de banco e 21 testes. A decisão do provedor de IA fica registrada aqui: Claude (Anthropic).
 ```
+
+### #14 — modelo do rascunho: o mais barato do Claude
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 13:10
+```
+Mensagem do chat: "troca o modelo do rascunho para o Sonnet 5.5, VC TEM CERTEZA? DO SONNETE PRECISAMOS DE ALGO BARATO COMO O GEMINI E COM MUITO CONTEXTO"
+Resultado: o modelo passou a ser escolhido pelo segredo MODELO_IA (lista fixa: claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5), com padrão Haiku 5.5 (US$ 0,10 / 0,50 por milhão de tokens). Sonnet e Opus continuam a um segredo de distância. 4 testes novos.
+```

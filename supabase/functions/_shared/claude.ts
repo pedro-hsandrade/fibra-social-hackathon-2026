@@ -5,10 +5,11 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.20.0'
 import type { GeradorDeTexto } from './gerar-rascunho.ts'
 
-export const MODELO_RASCUNHO = 'claude-opus-5-5'
+import { MODELO_PADRAO, MODELOS_IA, type ModeloIA } from './modelo-ia.ts'
 
-export function criarGeradorClaude(chaveApi: string, modelo: string = MODELO_RASCUNHO): GeradorDeTexto {
+export function criarGeradorClaude(chaveApi: string, modelo: ModeloIA = MODELO_PADRAO): GeradorDeTexto {
   const cliente = new Anthropic({ apiKey: chaveApi, maxRetries: 1 })
+  const comFallback = MODELOS_IA[modelo].fallbackNoServidor
   return async (prompt, sinal) => {
     const resposta = await cliente.beta.messages.create(
       {
@@ -17,9 +18,9 @@ export function criarGeradorClaude(chaveApi: string, modelo: string = MODELO_RAS
         system: prompt.sistema,
         messages: [{ role: 'user', content: prompt.usuario }],
         output_config: { effort: 'low' }, // redigir uma seção a partir de dados prontos não pede raciocínio profundo
-        // Se um classificador de segurança recusar, a própria API tenta outro modelo (sem custo extra de código).
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
+        // Se um classificador de segurança recusar, a própria API tenta outro modelo. O Haiku 5.5 não tem esse recurso:
+        // a recusa vira erro abaixo e a seção sai pelo modelo de texto.
+        ...(comFallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
       },
       { signal: sinal },
     )
