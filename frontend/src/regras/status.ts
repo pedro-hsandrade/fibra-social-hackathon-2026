@@ -58,6 +58,8 @@ export interface ContextoTransicao {
   para: StatusProposta
   hoje: string // AAAA-MM-DD
   oportunidadeId: string | null
+  // CA-38: oportunidades da mesma área ainda não descartadas, já como códigos (OP02...), na ordem de "Recomendadas".
+  sugestaoOportunidades?: { area: string; codigos: string[] }
   motivo?: string
   confirmouVoltar?: boolean
   // Em preparação -> Pronta para envio
@@ -76,6 +78,10 @@ export interface ContextoTransicao {
 }
 
 export type ResultadoTransicao = { ok: true; avisos: string[] } | { ok: false; faltas: string[] }
+
+function listaEmPortugues(itens: string[]): string {
+  return itens.length <= 1 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`
+}
 
 export function validarTransicao(c: ContextoTransicao): ResultadoTransicao {
   const faltas: string[] = []
@@ -104,7 +110,17 @@ export function validarTransicao(c: ContextoTransicao): ResultadoTransicao {
   }
 
   if (c.de === 'Ideia' && c.para === 'Em preparação') {
-    if (!c.oportunidadeId) faltas.push('Vincule uma oportunidade à proposta.')
+    if (!c.oportunidadeId) {
+      faltas.push('Vincule uma oportunidade à proposta.')
+      const s = c.sugestaoOportunidades
+      if (s) {
+        faltas.push(
+          s.codigos.length > 0
+            ? `Oportunidades de ${s.area} que ainda não foram descartadas: ${listaEmPortugues(s.codigos)}.`
+            : `Nenhuma oportunidade de ${s.area} está disponível no momento (todas foram descartadas).`,
+        )
+      }
+    }
   }
 
   if (c.para === 'Pronta para envio') {

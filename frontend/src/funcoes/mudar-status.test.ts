@@ -139,7 +139,22 @@ describe('mudar-status', () => {
 
   it('Ideia -> Em preparação exige oportunidade vinculada', async () => {
     const r = await mudarStatus(sessao, entrada('Em preparação', {}, 'P02'), deps())
-    expect(r).toMatchObject({ status: 422, corpo: { faltas: ['Vincule uma oportunidade à proposta.'] } })
+    expect(r).toMatchObject({ status: 422, corpo: { faltas: expect.arrayContaining(['Vincule uma oportunidade à proposta.']) } })
+  })
+
+  it('CA-38: a P02 (Esporte, sem oportunidade) é barrada e a resposta sugere OP02, OP16, OP10 e OP04', async () => {
+    const antes = banco.chamadasAplicar
+    const r = await mudarStatus(sessao, entrada('Em preparação', {}, 'P02'), deps())
+    expect(r.status).toBe(422)
+    if (r.status === 422) {
+      expect(r.corpo.faltas).toEqual([
+        'Vincule uma oportunidade à proposta.',
+        'Oportunidades de Esporte que ainda não foram descartadas: OP02, OP16, OP10 e OP04.',
+      ])
+      expect(r.corpo.sugestoes?.map((s) => s.codigo)).toEqual(['OP02', 'OP16', 'OP10', 'OP04'])
+    }
+    expect(banco.chamadasAplicar).toBe(antes)
+    expect(await statusDe('P02')).toBe('Ideia')
   })
 
   it('Pronta para envio: sem rascunho, sem revisão e com a oportunidade dependendo de ação (P01/OP01)', async () => {

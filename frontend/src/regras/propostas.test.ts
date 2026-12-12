@@ -87,6 +87,21 @@ describe('Status da proposta (RN-09)', () => {
     expect(validarTransicao({ de: 'Ideia', para: 'Em preparação', hoje: HOJE, oportunidadeId: 'OP02' }).ok).toBe(true)
   })
 
+  it('CA-38: com sugestões, a falta lista as oportunidades da área (sem inventar nenhuma)', () => {
+    const base = { de: 'Ideia', para: 'Em preparação', hoje: HOJE, oportunidadeId: null } as const
+    const r = validarTransicao({ ...base, sugestaoOportunidades: { area: 'Esporte', codigos: ['OP02', 'OP16', 'OP10', 'OP04'] } })
+    expect(!r.ok && r.faltas).toEqual([
+      'Vincule uma oportunidade à proposta.',
+      'Oportunidades de Esporte que ainda não foram descartadas: OP02, OP16, OP10 e OP04.',
+    ])
+    const uma = validarTransicao({ ...base, sugestaoOportunidades: { area: 'Esporte', codigos: ['OP02'] } })
+    expect(!uma.ok && uma.faltas[1]).toBe('Oportunidades de Esporte que ainda não foram descartadas: OP02.')
+    const nenhuma = validarTransicao({ ...base, sugestaoOportunidades: { area: 'Esporte', codigos: [] } })
+    expect(!nenhuma.ok && nenhuma.faltas[1]).toContain('Nenhuma oportunidade de Esporte')
+    // Com oportunidade vinculada, a sugestão não aparece.
+    expect(validarTransicao({ ...base, oportunidadeId: 'OP02', sugestaoOportunidades: { area: 'Esporte', codigos: ['OP04'] } }).ok).toBe(true)
+  })
+
   it('CA-39: reprovar exige o motivo', () => {
     const base = { de: 'Submetida', para: 'Reprovada', hoje: HOJE, oportunidadeId: 'OP01' } as const
     expect(validarTransicao(base).ok).toBe(false)

@@ -5,6 +5,7 @@
 
 import { analisarOportunidade } from '../../../frontend/src/regras/elegibilidade.ts'
 import { checklistCompleto, gerarChecklist } from '../../../frontend/src/regras/evidencias.ts'
+import { sugerirOportunidades } from '../../../frontend/src/regras/sugestoes.ts'
 import { validarOrcamento } from '../../../frontend/src/regras/orcamento.ts'
 import { SECOES } from '../../../frontend/src/regras/rascunho.ts'
 import {
@@ -69,6 +70,7 @@ export interface RegistroEnvio {
 export interface BancoMudarStatus {
   proposta(org: string, id: string): Promise<LinhaProposta | null>
   oportunidade(org: string, id: string): Promise<LinhaOportunidade | null>
+  oportunidadesDaOrganizacao(org: string): Promise<(LinhaOportunidade & { codigo: string })[]>
   perfil(org: string): Promise<LinhaPerfil | null>
   documentos(org: string): Promise<LinhaDocumento[]>
   atividades(org: string, propostaId: string): Promise<LinhaAtividade[]>
@@ -170,7 +172,7 @@ export type EstadoEmail = 'enviado' | 'falhou' | 'sem_destino' | 'nao_configurad
 
 export type RespostaMudarStatus =
   | { status: 200; corpo: { ok: true; de: StatusProposta; para: StatusProposta; avisos: string[]; email: EstadoEmail } }
-  | { status: 404 | 409 | 422; corpo: { ok: false; erro: string; faltas?: string[] } }
+  | { status: 404 | 409 | 422; corpo: { ok: false; erro: string; faltas?: string[]; sugestoes?: { codigo: string; nome: string }[] } }
 
 // A tela só vê o rascunho completo (todas as seções preenchidas) como "gerado".
 function textoDoRascunho(rascunho: unknown): { texto: string; completo: boolean } {
@@ -202,6 +204,28 @@ export async function mudarStatus(sessao: Sessao, entrada: EntradaMudarStatus, d
     confirmouVoltar: entrada.confirmouVoltar,
   }
   const extras: string[] = []
+  let sugestoes: { codigo: string; nome: string }[] | undefined
+
+  // CA-38: Ideia sem oportunidade -> "Em preparação" é barrado e a tela recebe as oportunidades da área ainda no páreo.
+  if (de === 'Ideia' && para === 'Em preparação' && !proposta.oportunidade_id) {
+    const [linhas, linhaPerfil, documentos] = await Promise.all([
+      banco.oportunidadesDaOrganizacao(org),
+      banco.perfil(org),
+      banco.documentos(org),
+    ])
+    if (linhaPerfil) {
+      const perfil = perfilDe(linhaPerfil)
+      const docs = documentos.map(documentoDe)
+      const oportunidades = linhas.map(oportunidadeDe)
+      const analises = oportunidades.map((o) => analisarOportunidade(o, perfil, docs, hoje))
+      const r = sugerirOportunidades(proposta.titulo, oportunidades, analises)
+      if (r) {
+        const porId = new Map(linhas.map((l) => [l.id, l]))
+        sugestoes = r.sugestoes.map((s) => ({ codigo: (porId.get(s.id) as { codigo: string }).codigo, nome: s.nome }))
+        ctx.sugestaoOportunidades = { area: r.area, codigos: sugestoes.map((s) => s.codigo) }
+      }
+    }
+  }
 
   const precisaOportunidade = (para === 'Pronta para envio' || para === 'Submetida') && proposta.oportunidade_id
   const linhaOp = precisaOportunidade ? await banco.oportunidade(org, proposta.oportunidade_id as string) : null
@@ -248,7 +272,9 @@ export async function mudarStatus(sessao: Sessao, entrada: EntradaMudarStatus, d
 
   const decisao = validarTransicao(ctx)
   const faltas = decisao.ok ? extras : [...decisao.faltas, ...extras]
-  if (faltas.length > 0) return { status: 422, corpo: { ok: false, erro: 'A mudança não passou nas regras.', faltas } }
+  if (faltas.length > 0) {
+    return { status: 422, corpo: { ok: false, erro: 'A mudança não passou nas regras.', faltas, ...(sugestoes ? { sugestoes } : {}) } }
+  }
   const avisos = decisao.ok ? decisao.avisos : []
 
   // Entrando em execução: cria o roteiro de evidências (RN-10). Se a proposta já teve um, o banco ignora os repetidos.

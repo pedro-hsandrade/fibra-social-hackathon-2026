@@ -62,6 +62,19 @@ function classificarItem(textoOriginal: string, daColunaDeDocumentos: boolean): 
   return [{ tipo: 'confirme', texto: textoOriginal.trim() }]
 }
 
+// R-07 / CA-16 / CA-17: o que a pessoa precisa confirmar. Nunca diz que a OSC atende.
+export function orientacaoFormal(texto: string): string {
+  const n = normalizar(texto)
+  if (n.includes('projeto aprovado')) {
+    return 'É preciso ter um projeto aprovado no órgão antes de captar. Confirme se a OSC já tem.'
+  }
+  if (n.startsWith('registro')) {
+    const t = texto.trim()
+    return `Confirme se a OSC tem ${t.charAt(0).toLowerCase()}${t.slice(1)}.`
+  }
+  return 'Confirme se a OSC atende.'
+}
+
 export function extrairExigencias(op: Oportunidade): Exigencia[] {
   const itens = [
     ...op.requisitos.split(';').map((texto) => ({ texto, daColunaDeDocumentos: false })),
@@ -223,7 +236,7 @@ export function analisarOportunidade(
       )
     } else if (e.tipo === 'formal') {
       // R-07 Requisito formal que não consta nos dados: nunca afirma que a OSC atende
-      regra({ regra: 'R-07', resultado: 'nao_sei', motivo: `Requisito formal não comprovado: ${e.texto}. Confirme se a OSC atende.` })
+      regra({ regra: 'R-07', resultado: 'nao_sei', motivo: `Requisito formal não comprovado: ${e.texto}. ${orientacaoFormal(e.texto)}` })
     } else if (e.tipo === 'anos_atuacao') {
       // R-08 Tempo de atuação
       const anos = anoDe(hoje) - perfil.anoFundacao

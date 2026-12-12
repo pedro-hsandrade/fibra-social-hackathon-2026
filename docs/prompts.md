@@ -40,6 +40,7 @@
 | 34 | 13:37 | Manuela | Claude Code (Claude Sonnet 5.5) | Tornar o cartão de Destravar clicável, com as OPs a liberar dentro dele, em vez de só as OPs serem clicáveis | Sucesso: `docs/design/telas.html` com cartões que abrem e fecham, OPs listadas dentro com nome e veredito e botão "Marcar como feita" no fim; sem commit e sem push |
 | 35 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 | 36 | 14:00 | João Marcelo | Claude Code | Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57) | Ver o prompt completo |
+| 40 | 14:40 | João Marcelo | Claude Code | Itens pequenos CA-16, CA-17 e CA-38 (textos do "Não sei" e sugestão de oportunidades) | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -356,4 +357,11 @@ Faça com que a paleta de cores do site siga o mesmo padrão de cores da logo.
 ```
 Mensagens do chat: "compara a main com a feat/backend" / "pode começar" / "segue com a correção" / "nao esquece dos prompts"
 Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensível na IA e o gerar-rascunho ainda enviava nome, cidade, orçamento e valores. Criado privacidade-ia.ts (pacote pseudonimizado com [NOME_OSC], [CIDADE], [UF]; recolocação dos marcadores; limpeza de CNPJ, e-mail, telefone e R$ no texto livre; sem financiador nem valores de projetos anteriores), verificação da resposta sem os valores da OSC, interruptor "Usar IA" (perfil_osc.usar_ia, migração 20261212120500) e 16 testes novos (CA-57). Total: 227 testes.
+```
+
+### #40 — Itens pequenos CA-16, CA-17 e CA-38
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:40
+```
+Mensagens do chat: "faz os itens pequenos CA-16, CA-17 e CA-38"
+Resultado: (CA-16/CA-17) a regra R-07 agora diz o que confirmar: "Confirme se a OSC tem registro de agente cultural" (OP14) e "É preciso ter um projeto aprovado no órgão antes de captar. Confirme se a OSC já tem." (OP04), sem nunca afirmar que a OSC atende. (CA-38) novo sugestoes.ts: ao tentar mover a P02 (Ideia, sem oportunidade) para "Em preparação", a Edge Function mudar-status barra e devolve, em faltas e em sugestoes, as oportunidades de Esporte não descartadas na ordem da aba Recomendadas: OP02, OP16, OP10 e OP04. 7 testes novos (233 no total na base da main), build e lint limpos.
 ```
