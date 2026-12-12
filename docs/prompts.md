@@ -40,6 +40,8 @@
 | 34 | 13:37 | Manuela | Claude Code (Claude Sonnet 5.5) | Tornar o cartão de Destravar clicável, com as OPs a liberar dentro dele, em vez de só as OPs serem clicáveis | Sucesso: `docs/design/telas.html` com cartões que abrem e fecham, OPs listadas dentro com nome e veredito e botão "Marcar como feita" no fim; sem commit e sem push |
 | 35 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 | 36 | 14:00 | João Marcelo | Claude Code | Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57) | Ver o prompt completo |
+| 37 | 14:09 | João Marcelo | Claude Code | Trazer a `main` para a `feat/backend`, resolver os conflitos de documentação e abrir o PR | Ver o prompt completo |
+| 38 | 14:30 | João Marcelo | Claude Code | Roteiro de teste da P01 contra o Supabase | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -356,4 +358,18 @@ Faça com que a paleta de cores do site siga o mesmo padrão de cores da logo.
 ```
 Mensagens do chat: "compara a main com a feat/backend" / "pode começar" / "segue com a correção" / "nao esquece dos prompts"
 Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensível na IA e o gerar-rascunho ainda enviava nome, cidade, orçamento e valores. Criado privacidade-ia.ts (pacote pseudonimizado com [NOME_OSC], [CIDADE], [UF]; recolocação dos marcadores; limpeza de CNPJ, e-mail, telefone e R$ no texto livre; sem financiador nem valores de projetos anteriores), verificação da resposta sem os valores da OSC, interruptor "Usar IA" (perfil_osc.usar_ia, migração 20261212120500) e 16 testes novos (CA-57). Total: 227 testes.
+```
+
+### #37 — Trazer a `main` para a `feat/backend` e abrir o PR
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:09
+```
+Mensagens do chat: "compara a main com a feat/backend" / "faz o merge da main na feat/backend" / "abre o pr"
+Resultado: a comparação mostrou conflito só em `docs/spec.md` e `docs/prompts.md` (nenhum arquivo de código). O merge foi feito na `feat/backend` (spec da main mantida, prompts dos dois lados) e o PR #7 foi aberto. O Pedro integrou o back-end pelo PR #8, com os prompts unificados, e fechou o #7.
+```
+
+### #38 — Roteiro de teste da P01
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:30
+```
+Mensagens do chat: "monta o roteiro de teste da P01" / "termina o roteiro da P01" / "faz a branch nova e abre o pr do roteiro"
+Resultado: script `frontend/scripts/roteiro-p01.ts` (`npm run roteiro:p01`) que faz 15 passos contra o Supabase com a chave publicável e o login de um usuário comum, e um modo `--completo` (confirmando o host) que leva a P01 até "Pronta para envio"; guia em `docs/roteiro-teste-p01.md`. Testado contra um servidor falso local; ainda não contra o Supabase real.
 ```
