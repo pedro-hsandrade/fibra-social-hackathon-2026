@@ -1,6 +1,6 @@
 # Histórico de prompts
 
-> Todo código foi gerado por IA. Registro dos prompts: #1 e #13 a #16 são da Manuela (desenvolvimento, branch e design das telas); #2 a #12 são do Pedro (revisão e fechamento da spec). Os prompts da spec-base da Ana Beatriz serão acrescentados.
+> Todo código foi gerado por IA. Registro dos prompts: #1 e #13 a #22 são da Manuela (desenvolvimento, branch e design das telas); #2 a #12 são do Pedro (revisão e fechamento da spec). Os prompts da spec-base da Ana Beatriz serão acrescentados.
 >
 > Prompts #2 a #12: usados para revisar e fechar a spec do Desafio 2 com o Claude Code (Opus), seguindo o fluxo do OpenSpec (Explore → Propose → Review). Os textos são os prompts enviados, com a redação limpa.
 
@@ -22,6 +22,12 @@
 | 14 | 11:56 | Manuela | Claude Code (Claude Sonnet 5.5) | Criar nova branch e o design das telas em HTML (fluxo A), baseado na spec, simples, de fácil leitura e com cores neutras | Sucesso: branch `feat/design-telas-html` e arquivo `docs/design/telas.html` com 7 telas, aguardando aprovação da equipe; sem commit e sem push |
 | 15 | 12:00 | Manuela | Claude Code (Claude Sonnet 5.5) | Criar versões do design com outro posicionamento, 2 paletas extras, telas de login com variações e menos texto na tela | Sucesso: `docs/design/telas.html` v1 com 3 layouts, 3 paletas e 3 logins, com seletor para comparar; sem commit e sem push |
 | 16 | 12:20 | Manuela | Claude Code (Claude Sonnet 5.5) | Ajustar as versões do design para mobile first, com tamanhos e leitura responsivos para smartphone | Sucesso: `docs/design/telas.html` v2 com base para celular, menu inferior/gaveta, cartões em coluna única e visualização em moldura de celular; sem rolagem horizontal em 320, 360 e 390 px; sem commit e sem push |
+| 17 | 12:45 | Manuela | Claude Code (Claude Sonnet 5.5) | Mesclar o main na branch do design e resolver os conflitos | Sucesso: conflito em `docs/prompts.md` resolvido (prompts da Manuela renumerados para #13 a #16); commit de merge `36ae782`; sem push |
+| 18 | 13:00 | Manuela | Claude Code (Claude Sonnet 5.5) | Perguntar se precisava fazer o push novamente | Resposta: sim, a branch tinha commits locais ainda não enviados; push não executado, aguardando autorização |
+| 19 | 13:10 | Manuela | Claude Code (Claude Sonnet 5.5) | Aplicar as decisões da equipe: layout Gaveta, login Dividido, "Libera" como botão, nome Capta Certo e paleta da Casa da Criança Marcelo Asfora | Parcial: `docs/design/telas.html` v3 com Gaveta, login Dividido, "Libera" como botão, nome Capta Certo e dados alinhados ao gabarito da spec; paleta da OSC pendente (cores não encontradas, paleta provisória isolada); sem commit e sem push |
+| 20 | 13:30 | Manuela | Claude Code (Claude Sonnet 5.5) | Definir o botão de Destravar: manter o comportamento, trocar o texto para "Marcar como feita" e mostrar a data da conclusão (pergunta da validade fica para depois) | Sucesso: `docs/design/telas.html` com botão "Marcar como feita", selo "Feita em 12/12", "Desfazer" e oportunidades destravadas marcadas como "confirmado por você"; sem commit e sem push |
+| 21 | 13:37 | Manuela | Claude Code (Claude Sonnet 5.5) | Tornar o cartão de Destravar clicável, com as OPs a liberar dentro dele, em vez de só as OPs serem clicáveis | Sucesso: `docs/design/telas.html` com cartões que abrem e fecham, OPs listadas dentro com nome e veredito e botão "Marcar como feita" no fim; sem commit e sem push |
+| 22 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 
 ## Prompts completos
 
@@ -155,4 +161,40 @@ Crie mais de uma versão reposicionando elementos, permitindo que seja possível
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 12:20
 ```
 Foi instruido pelo líder da equipe que as telas fossem pensadas seguindo a premissa do mobile first. Realize os ajustes necessários para que as versões de avaliação atendam este pedido, lembrando que a leitura no smartphone é diferente de telas maiores e necessita de tamanhos diferentes e responsivos.  A maioria dos usuários utilizará esta solução no celular e não no computador.
+```
+
+### #17 — Mesclar o main na branch do design e resolver os conflitos
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 12:45
+```
+faça a mesclagem do main na minha branch, e resolva os conflitos
+```
+
+### #18 — Perguntar se é preciso fazer o push novamente
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 13:00
+```
+preciso dar push novamente?
+```
+
+### #19 — Aplicar as decisões da equipe no design (Capta Certo)
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 13:10
+```
+A equipe escolheu: - Layout: Gaveta - Login: Dividivo observação, em "destravar", o "libera" deve ser um botão de fato não um link. A paleta de cores será modificada para seguir a mesma paleta de cores da organização Casa da Criança Marcelo Asfora. Além de o nome da solução ser Capta Certo. Caso precise de mais informações basta reconsultar o spec ou fazer perguntas a mim.
+```
+
+### #20 — Botão "Marcar como feita" em Destravar, com a data da conclusão
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 13:30
+```
+Manter o comportamento atual, trocar o texto para "Marcar como feita" e mostrar a data da conclusão. A pergunta da validade fica como segunda etapa, se sobrar tempo.
+```
+
+### #21 — Cartão de Destravar clicável, com as OPs a liberar dentro dele
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 13:37
+```
+Por que as unicas clicaveís são os itens OP? se eles são os que vão ser liberados e não são liberados diretamente, vejo que seria melhor clicar no card em si e dentro dele liberar as OP.
+```
+
+### #22 — Paleta de cores do protótipo seguindo a logo
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 13:47
+```
+Faça com que a paleta de cores do site siga o mesmo padrão de cores da logo.
 ```
