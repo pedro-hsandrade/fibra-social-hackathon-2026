@@ -60,6 +60,19 @@
 | 54 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Atualizar o `docs/prompts.md` com estes prompts | Prompts #41 a #54 registrados |
 | 55 | 14:57 | Manuela | Claude Code (Claude Sonnet 5.5) | Transformar o servidor de teste simulado em `npm run dev:simulado` (sem substituir o `npm run dev`) | Sucesso: `frontend/scripts/simulado.ts` sobe um Supabase simulado (dados dos CSVs, em memória) e o Vite apontando para ele; login, Destravar, rascunho e mudança de status testados no Chrome |
 | 56 | 15:01 | Manuela | Claude Code (Claude Sonnet 5.5) | Atualizar o README com as funcionalidades e os comandos para executar o programa | Sucesso: `README.md` com problema, solução, tabela das 7 telas, modo simulado e modo com Supabase, comandos do `frontend/` e limitações; `frontend/README.md` trocado pelo resumo com link |
+| 58 | 09:30 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Entender o Desafio 2 e os dados sintéticos com foco em QA | Resumo do desafio e lista de armadilhas dos CSVs (duplicata, prazo vencido, campos vazios, certidões) |
+| 59 | 11:00 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Revisar a spec aprovada com olhar de QA | Lacunas de cobertura (S-01 a S-06), dados de teste que faltam e divergências da spec, levadas ao time |
+| 60 | 11:50 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Montar a matriz de testes a partir dos critérios de aceite | Planilha com 56 critérios, prioridade, dados, área responsável, resultado, evidência e modelo de relato de falha |
+| 61 | 12:20 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Montar o rascunho do pitch a partir do esqueleto oficial e da spec | Rascunho de 7 slides com notas de fala e a regra "no cenário do desafio" |
+| 62 | 12:50 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Levantar custos de construir e manter, com fontes oficiais | Custos em faixas por serviço (Supabase, Resend, hospedagem, Telegram), riscos e pendências |
+| 63 | 13:20 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Levantar o custo do WhatsApp pela API oficial da Meta | Cenários de volume (24 a 2.000 avisos), tabela de 2027 como base, margem de +25% e o que não foi verificado |
+| 64 | 14:00 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Rodar os testes automáticos da branch de backend | 211 testes passaram (11 arquivos), lint e TypeScript sem erro, nenhuma chave no código; com o timeout padrão de 10 s, 7 arquivos falham ao iniciar o banco de teste |
+| 65 | 14:15 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Montar o plano de adoção da OSC | Plano com treino de 30 min, piloto de 30 dias (proposta), avaliação em 6 meses, ritual semanal, indicadores e riscos |
+| 66 | 14:25 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Montar o checklist de LGPD e segurança e verificar o que dá no código | Checklist com status por item; testes de privacidade da IA (CA-57) passaram; região do Supabase e segredos marcados como não verificáveis pelo código |
+| 67 | 14:35 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Atualizar o pitch com a tabela de custos e separar meta de resultado | Pitch v2: tabela de custos do WhatsApp no slide 5, impactos como "meta", WhatsApp como modelo final e Telegram como demo |
+| 68 | 14:45 | Lucas Andrade | Claude Code (Claude Sonnet 5.5) | Rodar o QA automático na main e cruzar os testes com os critérios de aceite | 227 testes passaram (12 arquivos), tsc e lint sem erro, nenhuma chave; 44 critérios citados nos testes; lista dos que precisam de teste manual |
+| 69 | 15:00 | Lucas Andrade | Claude Code (Claude Opus 5.5) | Revisar os custos contra o projeto como está e publicar no repositório | `docs/custos.md` (PR #16): faixa de ≈ R$ 1,50 a ≈ R$ 144/mês, divergências com o charter e efeito no SROI da spec |
+| 70 | 15:05 | Lucas Andrade | Claude Code (Claude Opus 5.5) | Registrar os prompts de QA, custos, adoção e pitch neste histórico | Prompts #58 a #70 registrados |
 
 ## Prompts completos
 
@@ -519,4 +532,123 @@ sim, transforme em npm run dev:simulado, esse comando sobrescreve o normal?
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 15:01
 ```
 atualiza o readme da aplicação com as funcionalidades e os comandos necessários para a execução do programa.
+```
+
+### #58 — Entender o Desafio 2 e os dados (QA)
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 09:30 (versão limpa do pedido)
+```
+Contexto: hackathon de impacto social, Desafio 2 ("Recursos que transformam"). Meu papel na equipe é QA, custos, plano de adoção e apoio ao pitch.
+Tarefa: leia o PDF dos desafios e os CSVs do Desafio 2 e entregue:
+1. um resumo do problema e do que a solução precisa permitir;
+2. as armadilhas dos dados que podem quebrar a solução (duplicatas, prazos vencidos, campos vazios, certidões vencidas);
+3. o que isso implica para os testes.
+Restrições: os dados são sintéticos; não trate os números como fatos da OSC real.
+```
+
+### #59 — Revisão da spec com olhar de QA
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 11:00 (versão limpa do pedido)
+```
+Contexto: a spec oficial do Capta Certo foi aprovada e está em docs/spec.md.
+Tarefa: revise a spec do ponto de vista de QA e liste, separadamente:
+1. comportamentos descritos sem critério de aceite que permita testá-los;
+2. dados de teste necessários que não existem nos CSVs;
+3. divergências entre trechos da spec;
+4. pontos que afetam custos e adoção.
+Formato: listas curtas, cada item com a seção da spec de origem. Não altere a spec; as sugestões vão para o time decidir.
+```
+
+### #60 — Matriz de testes
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 11:50 (versão limpa do pedido)
+```
+Tarefa: monte uma matriz de testes (planilha) com todos os critérios de aceite da spec.
+Colunas: ID, história, critério (Dado/Quando/Então), prioridade (A = fluxo mínimo da demo, B = restante do P0, C = depende do P1), dados necessários, área que corrige (por área, não por pessoa), resultado (lista suspensa), evidência, relato e reteste.
+Inclua: uma aba de resumo com fórmulas, uma aba de lacunas sugeridas separada dos critérios oficiais e um modelo de relato de falha.
+```
+
+### #61 — Rascunho do pitch
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 12:20 (versão limpa do pedido)
+```
+Contexto: esqueleto oficial do pitch (7 slides) e spec aprovada. Os números da OSC vêm de um perfil sintético.
+Tarefa: preencha os 7 slides com o conteúdo da spec e escreva notas de fala com o tempo de cada parte.
+Regras: todo número da OSC deve ser apresentado como "no cenário do desafio"; o que depende do time fica entre colchetes; não altere o arquivo do esqueleto, salve uma cópia.
+```
+
+### #62 — Levantamento de custos
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 12:50 (versão limpa do pedido)
+```
+Tarefa: levante o custo de construir e de manter a solução com a stack da spec (front estático, Supabase, Resend, Telegram).
+Para cada serviço: plano gratuito e limites, plano pago, o que isso significa para a OSC e a fonte oficial com a data da consulta.
+Regras: marque o que é oficial, o que é estimativa e o que não foi verificado; apresente faixas, não um número único; a IA fica fora desta conta por decisão do time.
+```
+
+### #63 — Custo do WhatsApp
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 13:20 (versão limpa do pedido)
+```
+Contexto: o Telegram é usado só na demo; o modelo final do produto é o WhatsApp pela API oficial da Meta.
+Tarefa: estime o custo mensal do WhatsApp para a OSC do desafio:
+1. volume de avisos por mês a partir das regras de lembrete da spec (premissas fictícias, marcadas);
+2. preço por mensagem de utilidade no Brasil, com a tabela de 2027 como base e a de 2026 como comparação;
+3. cenários conservador, base e alto, com sensibilidade de +25%;
+4. custos que não são por mensagem (número, conta comercial, aprovação de modelos).
+Indique a fonte de cada preço e o que não foi possível confirmar.
+```
+
+### #64 — Testes automáticos da branch feat/backend
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 14:00 (versão limpa do pedido)
+```
+Tarefa: em uma cópia local da branch feat/backend, sem alterar o repositório:
+1. rode os testes automáticos, o lint e a compilação TypeScript;
+2. procure chaves e segredos no código e confira que só o .env.example está versionado;
+3. relate o resultado por arquivo, incluindo o que falhar e a causa provável.
+```
+
+### #65 — Plano de adoção
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 14:15 (versão limpa do pedido)
+```
+Tarefa: monte o plano de adoção do Capta Certo pela OSC, com base na seção de adoção da spec:
+stakeholders, etapas (treino, piloto, avaliação), ritual semanal, indicadores com linha de base e meta, riscos com resposta, quem mantém e o que a OSC precisa providenciar.
+Regra: marque como proposta tudo o que não estiver na spec.
+```
+
+### #66 — Checklist de LGPD e segurança
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 14:25 (versão limpa do pedido)
+```
+Tarefa: monte um checklist de LGPD e segurança a partir da seção "Onde os dados ficam e como são protegidos", dos requisitos RNF-05 e RNF-09 e do CA-57.
+Para cada item, indique: verificado no código (e como), não verificável pelo código (o que precisa ser conferido no painel) ou pendente para a entrega.
+Rode os testes de privacidade da IA e registre o resultado.
+```
+
+### #67 — Atualização do pitch
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 14:35 (versão limpa do pedido)
+```
+Tarefa: atualize o rascunho do pitch em uma nova versão, sem alterar a anterior:
+1. no slide de custos, inclua a tabela de cenários do WhatsApp com a margem de +25% e uma nota de que 2027 é hipótese;
+2. apresente como "meta" os impactos que ainda não foram medidos;
+3. deixe claro que o Telegram é só da demonstração e que o WhatsApp é o modelo final.
+Confira o visual dos slides alterados antes de entregar.
+```
+
+### #68 — QA automático da main
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Lucas Andrade · **Hora:** 14:45 (versão limpa do pedido)
+```
+Tarefa: em uma cópia local da main:
+1. rode tsc, lint e testes, e procure chaves no código;
+2. cruze os testes com os critérios de aceite da spec e liste os critérios sem teste automático;
+3. informe o que ainda não pode ser testado (telas, Supabase real) e por quê.
+```
+
+### #69 — Revisão de custos e publicação
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Lucas Andrade · **Hora:** 15:00 (versão limpa do pedido)
+```
+Tarefa: revise o levantamento de custos contra o que está na main (spec, charter, docs/seguranca.md, configuração da hospedagem e Edge Functions):
+1. o que o projeto usa de fato e quanto custa;
+2. onde os documentos do time divergem da faixa de custos;
+3. o efeito da faixa no SROI da spec, com cenário pessimista.
+Publique como docs/custos.md em uma branch nova, com PR para revisão do líder, sem alterar nenhum outro arquivo.
+```
+
+### #70 — Registro dos prompts do Lucas
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Lucas Andrade · **Hora:** 15:05 (versão limpa do pedido)
+```
+Tarefa: registre em docs/prompts.md os prompts desta sessão que geraram entregáveis do projeto (QA, custos, adoção, segurança e pitch), no formato do histórico, numerados a partir do último registro, sem renumerar os existentes.
 ```
