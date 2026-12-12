@@ -40,6 +40,8 @@
 | 34 | 13:37 | Manuela | Claude Code (Claude Sonnet 5.5) | Tornar o cartão de Destravar clicável, com as OPs a liberar dentro dele, em vez de só as OPs serem clicáveis | Sucesso: `docs/design/telas.html` com cartões que abrem e fecham, OPs listadas dentro com nome e veredito e botão "Marcar como feita" no fim; sem commit e sem push |
 | 35 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 | 36 | 14:00 | João Marcelo | Claude Code | Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57) | Ver o prompt completo |
+| 56 | 15:00 | João Marcelo | Claude Code | Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga | Ver o prompt completo |
+| 57 | 15:00 | João Marcelo | Claude Code | Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -356,4 +358,18 @@ Faça com que a paleta de cores do site siga o mesmo padrão de cores da logo.
 ```
 Mensagens do chat: "compara a main com a feat/backend" / "pode começar" / "segue com a correção" / "nao esquece dos prompts"
 Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensível na IA e o gerar-rascunho ainda enviava nome, cidade, orçamento e valores. Criado privacidade-ia.ts (pacote pseudonimizado com [NOME_OSC], [CIDADE], [UF]; recolocação dos marcadores; limpeza de CNPJ, e-mail, telefone e R$ no texto livre; sem financiador nem valores de projetos anteriores), verificação da resposta sem os valores da OSC, interruptor "Usar IA" (perfil_osc.usar_ia, migração 20261212120500) e 16 testes novos (CA-57). Total: 227 testes.
+```
+
+### #56 — Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:00
+```
+Mensagens do chat: "cade a oprra do suabase? ja ta pronto ?" / "oq precisa?" / "nos q aplicamos o migracoes do supabase?" / "RODAMOS O SCHEMA FALTA OQ DENTRO DA MIGRATION?" / "PRECISAMOS RODAR TODAS AS MIGRATIONS?" / "rodei, confere ai" / "passa os comandos da carga"
+Resultado: conferência só de leitura, com a chave pública, do estado do projeto. Achado: só a migração 1 (schema) tinha rodado; a 2 (RLS e permissões) e as 3 a 6 faltavam, e as tabelas estavam abertas ao anon (vazias, sem vazamento). Gerado um bloco único com as migrações 2 a 6 (supabase-restante-2-a-6.sql) e, depois que a usuária rodou, confirmado: o anon recebe "permission denied" em todas as tabelas e as colunas/tabelas novas (usar_ia, publico_descricao, uso_ia, telegram_codigos) existem. Faltam: desligar o cadastro público, trocar a chave secreta que vazou e rodar a carga. Passados os comandos da carga (variáveis só no terminal, Read-Host para a chave e a senha). Nenhuma chave foi usada ou gravada.
+```
+
+### #57 — Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:00
+```
+Mensagens do chat: "monta o p´romt pro claude codde" / "MONTA O PROMT PRO CLAUDE FAZER NO CHROME" / "MONTA O PROMT PRA RODAR NO CHROME"
+Resultado: três prompts prontos para colar. (1) Claude Code: aplicar as migrações com a CLI do Supabase, publicar as 6 funções com --use-api, conferir com a chave pública, carga e roteiro da P01; login, senha do banco e chaves ficam no terminal da usuária. (2) Claude in Chrome: colar o SQL do clipboard no SQL Editor e rodar, conferir as tabelas e desligar o cadastro público. (3) Claude in Chrome: desligar o cadastro público e trocar a chave secreta que vazou, em duas etapas com confirmação. Em todos: o agente nunca lê, copia ou repete chaves, senhas ou tokens, e para se algo não bater. O SQL vem do repositório (supabase/migrations), sem digitar nada à mão.
 ```
