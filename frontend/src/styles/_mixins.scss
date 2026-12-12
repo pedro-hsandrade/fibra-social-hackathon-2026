@@ -1,0 +1,36 @@
+@use 'tokens' as t;
+
+@mixin a-partir($largura) {
+  @media (min-width: $largura) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @include a-partir(t.$bp-tablet) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @include a-partir(t.$bp-desktop) {
+    @content;
+  }
+}
+
+// Botão "pílula" usado em abas, filtros e acompanhar.
+@mixin pilula($altura: 44px) {
+  font: inherit;
+  min-height: $altura;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+@mixin cartao {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}

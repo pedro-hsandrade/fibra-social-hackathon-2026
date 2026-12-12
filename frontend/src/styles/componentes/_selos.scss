@@ -1,0 +1,65 @@
+@use '../tokens' as t;
+
+.selo-veredito {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  white-space: nowrap;
+  border: 1px solid transparent;
+
+  i {
+    font-style: normal;
+    font-weight: 800;
+  }
+
+  @each $v in t.$vereditos {
+    &.v-#{$v} {
+      color: var(--#{$v});
+      background: var(--#{$v}-bg);
+      border-color: color-mix(in srgb, var(--#{$v}) 30%, transparent);
+    }
+  }
+
+  &.v-alerta {
+    color: var(--alerta);
+    background: transparent;
+    border-color: var(--alerta);
+  }
+}
+
+.tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.02rem 0.5rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--alerta);
+  color: var(--alerta);
+}
+
+.score {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--text);
+
+  small {
+    color: var(--muted);
+    font-weight: 400;
+  }
+}
+
+.selo-rascunho {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.05rem 0.5rem;
+  border-radius: 6px;
+  background: var(--acao-bg);
+  color: var(--acao);
+  border: 1px solid var(--acao);
+}

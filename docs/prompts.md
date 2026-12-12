@@ -1,6 +1,6 @@
 # Histórico de prompts
 
-> Todo código foi gerado por IA. Registro em ordem cronológica. Os prompts do Pedro (revisão e fechamento da spec) não têm horário registrado e ficam logo depois do primeiro prompt da Manuela. Os prompts da spec-base da Ana Beatriz serão acrescentados.
+> Todo código foi gerado por IA. Registro em ordem cronológica. Os prompts do Pedro (revisão e fechamento da spec) não têm horário registrado e ficam logo depois do primeiro prompt da Manuela. #41 a #54 são da Ana Beatriz (spec-base, stack e deploy), sem horário registrado. Pela ordem dos acontecimentos, #41 a #48 vêm antes do #3, quando a spec oficial dela foi adotada, e do #8, quando o Pedro a revisou. Eles foram acrescentados no fim para não mudar a numeração que já existia; #37 a #40 ficam com o João.
 
 | # | Hora | Quem | Ferramenta | Objetivo | Resultado |
 |---|---|---|---|---|---|
@@ -40,8 +40,29 @@
 | 34 | 13:37 | Manuela | Claude Code (Claude Sonnet 5.5) | Tornar o cartão de Destravar clicável, com as OPs a liberar dentro dele, em vez de só as OPs serem clicáveis | Sucesso: `docs/design/telas.html` com cartões que abrem e fecham, OPs listadas dentro com nome e veredito e botão "Marcar como feita" no fim; sem commit e sem push |
 | 35 | 13:47 | Manuela | Claude Code (Claude Sonnet 5.5) | Fazer a paleta de cores do protótipo seguir o padrão de cores da logo | Sucesso: bloco `--PALETA--` de `docs/design/telas.html` trocado por azul-marinho (destaque), verde (ok), laranja (ação) e rosa (não), em tons escurecidos com contraste WCAG AA; commit `f6a858c`; sem push |
 | 36 | 14:00 | João Marcelo | Claude Code | Correção do rascunho para cumprir a spec nova (RNF-09 e CA-57) | Ver o prompt completo |
-| 56 | 15:00 | João Marcelo | Claude Code | Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga | Ver o prompt completo |
-| 57 | 15:00 | João Marcelo | Claude Code | Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves | Ver o prompt completo |
+| 37 | 14:09 | João Marcelo | Claude Code | Trazer a `main` para a `feat/backend`, resolver os conflitos de documentação e abrir o PR | Ver o prompt completo |
+| 38 | 14:30 | João Marcelo | Claude Code | Roteiro de teste da P01 contra o Supabase | Ver o prompt completo |
+| 39 | 14:28 | João Marcelo | Claude Code | Regra do painel "Prazos e propostas" (CA-42, CA-45, CA-38) | Ver o prompt completo |
+| 40 | 14:33 | Manuela | Claude Code (Claude Sonnet 5.5) | Usar Sass no CSS da aplicação, a partir do `telas.html`, e ligar as telas ao banco com base no backend existente | Sucesso: front em React com CSS em Sass (`frontend/src/styles/`), 7 telas (Login, Hoje com filtros, Destravar, Propostas, Rascunho, Avisos, Perfil) ligadas ao Supabase (RLS e Edge Functions); testado contra um Supabase simulado, resumo bate com o gabarito; sem commit e sem push |
+| 41 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Entender o projeto e o Desafio 2 | Contexto do hackathon, regras do edital e a entrega da Ana: `spec.md` com critérios Dado/Quando/Então |
+| 42 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Resumo simples do desafio e dos requisitos | Resumo do que a OSC quer: achar editais, avaliar se pode concorrer, rascunhar a proposta e acompanhar prazos |
+| 43 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Ler os dados sintéticos do desafio | Leitura dos 6 CSVs com data de referência 12/12/2026; armadilhas achadas (OP11 duplicada, certidão vencida, 190 × 120 atendidos) |
+| 44 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Responder às decisões em aberto pensando no usuário | Aplicação web, aviso oficial por e-mail e aviso por WhatsApp; pesquisa da opção de WhatsApp mais barata |
+| 45 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Definir quem recebe os avisos, login por usuário e consulta pelo WhatsApp | Tela de destinatários no app, login individual, consulta pelo WhatsApp por menu (só leitura, só números cadastrados) |
+| 46 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Escrever a spec completa para produção | `spec.md` v1.0: requisitos, regras de negócio, critérios de aceite e gabarito com os dados |
+| 47 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Comparar as 3 versões da spec e gerar a oficial | `spec_oficial.md`: veredito separado do Score, "Não sei", ações para destravar, gabarito OP01–OP18, 53 critérios e respostas às 21 perguntas da Manuela (Anexo A) |
+| 48 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Trocar a arquitetura para Vite + React + JS | Seção de arquitetura refeita: front estático na Vercel, Supabase (Auth, banco com RLS, Edge Functions, agendamento) e regras em JS puro com testes |
+| 49 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Como subir o banco no Supabase para o deploy na Vercel | Passo a passo: migrations, carga dos CSVs, Edge Functions, segredos, variáveis `VITE_` (só as públicas) e URLs de login |
+| 50 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Onde entra o nome da organização | Organização no Supabase = time FIBRA-Social; organização no app = OSC sintética, carregada pelo script de carga |
+| 51 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | O que passar ao dev pelo painel do Supabase | Convidar pelo Team e usar o botão Connect; a chave pública pode ser compartilhada, a chave secreta e a senha do banco não |
+| 52 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Montar o histórico de prompts da spec | Histórico em ordem, sem inventar etapas que não aconteceram |
+| 53 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Entender o pedido de registro de prompts | Explicação das regras do `prompts.md` e das fases do OpenSpec |
+| 54 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Atualizar o `docs/prompts.md` com estes prompts | Prompts #41 a #54 registrados |
+| 55 | 14:57 | Manuela | Claude Code (Claude Sonnet 5.5) | Transformar o servidor de teste simulado em `npm run dev:simulado` (sem substituir o `npm run dev`) | Sucesso: `frontend/scripts/simulado.ts` sobe um Supabase simulado (dados dos CSVs, em memória) e o Vite apontando para ele; login, Destravar, rascunho e mudança de status testados no Chrome |
+| 56 | 15:01 | Manuela | Claude Code (Claude Sonnet 5.5) | Atualizar o README com as funcionalidades e os comandos para executar o programa | Sucesso: `README.md` com problema, solução, tabela das 7 telas, modo simulado e modo com Supabase, comandos do `frontend/` e limitações; `frontend/README.md` trocado pelo resumo com link |
+| 72 | 15:00 | João Marcelo | Claude Code | Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga | Ver o prompt completo |
+| 73 | 15:00 | João Marcelo | Claude Code | Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves | Ver o prompt completo |
+| 74 | 15:20 | João Marcelo | Claude Code | Preparar a Vercel: prompt para o Claude in Chrome e conferência do repositório | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -360,16 +381,166 @@ Mensagens do chat: "compara a main com a feat/backend" / "pode começar" / "segu
 Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensível na IA e o gerar-rascunho ainda enviava nome, cidade, orçamento e valores. Criado privacidade-ia.ts (pacote pseudonimizado com [NOME_OSC], [CIDADE], [UF]; recolocação dos marcadores; limpeza de CNPJ, e-mail, telefone e R$ no texto livre; sem financiador nem valores de projetos anteriores), verificação da resposta sem os valores da OSC, interruptor "Usar IA" (perfil_osc.usar_ia, migração 20261212120500) e 16 testes novos (CA-57). Total: 227 testes.
 ```
 
-### #56 — Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga
+### #37 — Trazer a `main` para a `feat/backend` e abrir o PR
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:09
+```
+Mensagens do chat: "compara a main com a feat/backend" / "faz o merge da main na feat/backend" / "abre o pr"
+Resultado: a comparação mostrou conflito só em `docs/spec.md` e `docs/prompts.md` (nenhum arquivo de código). O merge foi feito na `feat/backend` (spec da main mantida, prompts dos dois lados) e o PR #7 foi aberto. O Pedro integrou o back-end pelo PR #8, com os prompts unificados, e fechou o #7.
+```
+
+### #38 — Roteiro de teste da P01
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:30
+```
+Mensagens do chat: "monta o roteiro de teste da P01" / "termina o roteiro da P01" / "faz a branch nova e abre o pr do roteiro"
+Resultado: script `frontend/scripts/roteiro-p01.ts` (`npm run roteiro:p01`) que faz 15 passos contra o Supabase com a chave publicável e o login de um usuário comum, e um modo `--completo` (confirmando o host) que leva a P01 até "Pronta para envio"; guia em `docs/roteiro-teste-p01.md`. Testado contra um servidor falso local; ainda não contra o Supabase real.
+```
+
+### #39 — Regra do painel (CA-42)
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:28
+```
+Mensagens do chat: "monta o passo a passo do supabase" (com a lista de prioridades da revisão colada) / "começa pelo CA-42 do painel"
+Resultado: `frontend/src/regras/painel.ts` (`montarPainel`): função pura que devolve os itens do painel na ordem da spec (🔴 atrasado, 🟠 até 7 dias, 🟡 até 30 dias, avisos sem data), com documentos vencidos ou a vencer, inscrições de oportunidades acompanhadas ou com proposta ativa, prestações de contas com o roteiro de evidências, propostas sem oportunidade/responsável, botão de ação por item, linhas do "Enviar no Telegram" e "Tudo em dia por aqui.". 25 testes novos reproduzem o CA-42 de 12/12/2026 (Estadual vencida, FGTS em 8 dias, P03 em 19 dias, aviso da P02, OP01 fora), o CA-45 e o CA-38. Total: 252 testes.
+```
+
+### #40 — Sass no CSS e telas ligadas ao banco
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 14:33
+```
+Baseado no design do arquivo telas.html, utilize a tecnologia de sass para o css da aplicação. Analise os arquivos que já temos de backend e utilize estas informações para compor e vincular as telas para que interajam com o banco de dados. Caso tenha alguma dúvida pode perguntar.
+```
+
+### #41 — Entender o projeto e o Desafio 2 (Explore)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Leia, estude e compreenda o projeto atual para ter o contexto do hackathon. Vamos ficar
+com a parte de resolução de problemas. É um hackathon de projeto social. A pasta
+/desafios tem os PDFs com o contexto das ONGs e dos desafios; escolhemos o 2. Estude
+esse. Entre no contexto: nossa parte é a entrega "spec.md com critérios Dado/Quando/Então".
+```
+
+### #42 — Resumo do desafio (Explore)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Apenas leia e estude o projeto. Me passe um resumo fácil de entender: o que é o desafio,
+o que eles querem e quais são os requisitos.
+```
+
+### #43 — Ler os dados do desafio (Explore)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Agora leia e estude também a pasta /desafios/Desafio2_Recursos_que_transformam.
+```
+
+### #44 — Decisões em aberto, pensando no usuário (Explore)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Responda a essas decisões com o que você imagina que seja ideal, sempre pensando no
+usuário. Decisões tomadas: será uma aplicação web, com envio de notificação oficial por
+e-mail e um aviso por WhatsApp. Ainda estamos decidindo a integração com o WhatsApp,
+porque o ideal é ter baixo custo: procure a opção mais barata e verifique a viabilidade.
+```
+
+### #45 — Quem recebe, login e consulta pelo WhatsApp (Explore)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Quem recebe: podemos incluir isso no app web, com um lugar para isso. Login: por
+usuário. A integração com o WhatsApp seria viável para consultar também, além das
+notificações?
+```
+
+### #46 — Escrever a spec para produção (Propose)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Sim. Monte a spec para partirmos para a produção do site. Mantenha as regras de negócio
+corretas e bem definidas. Precisa ser uma aplicação escalável, de fácil manutenção e o
+mais simples possível para o usuário final.
+```
+
+### #47 — Comparar as 3 specs e gerar a oficial (Review)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Compare os 3 arquivos de spec da pasta docs para fecharmos essa parte e irmos para o
+desenvolvimento com a melhor regra possível. Compare, entenda os prós e contras de cada
+um e gere uma spec oficial para o time aprovar.
+```
+
+### #48 — Stack Vite + React + JS (Propose)
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Altere a arquitetura da spec oficial. Não quero usar Python + Django; pensei em
+Vite + React + JS.
+```
+
+### #49 — Subir o banco no Supabase para o deploy na Vercel
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Como faço para subir o banco no Supabase para o deploy do app na Vercel?
+```
+
+### #50 — Nome da organização no Supabase
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+O nome da organização entra em algum lugar? Ou posso usar o da minha conta?
+```
+
+### #51 — O que passar ao dev pelo painel do Supabase
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Estou na página Data API do painel do projeto no Supabase. Onde clico para passar as
+informações necessárias ao dev responsável?
+```
+
+### #52 — Montar o histórico de prompts da spec
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Preciso registrar no docs/prompts.md os prompts que usei para escrever a spec oficial do
+Desafio 2 (Capta Certo). Releia esta conversa e monte o histórico em ordem cronológica,
+no formato da tabela e dos prompts completos. Use só os prompts que eu realmente enviei,
+limpando a redação; um prompt por etapa importante; deixe a hora vazia quando não
+souber; não inclua chaves, senhas, e-mails nem dados pessoais.
+```
+
+### #53 — Entender o pedido de registro
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Mas o que ele quis dizer com essa mensagem?
+```
+
+### #54 — Atualizar o prompts.md
+**Ferramenta:** Claude Code (Claude Opus 5.5) · **Autor:** Ana Beatriz · **Hora:**
+```
+Entre no fibra-social/docs e atualize os prompts para inserir os desta conversa.
+Me mostre antes de escrever.
+```
+
+### #55 — Comando npm run dev:simulado
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 14:57
+```
+sim, transforme em npm run dev:simulado, esse comando sobrescreve o normal?
+```
+
+### #56 — README com funcionalidades e comandos
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 15:01
+```
+atualiza o readme da aplicação com as funcionalidades e os comandos necessários para a execução do programa.
+```
+
+### #72 — Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga
 **Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:00
 ```
 Mensagens do chat: "cade a oprra do suabase? ja ta pronto ?" / "oq precisa?" / "nos q aplicamos o migracoes do supabase?" / "RODAMOS O SCHEMA FALTA OQ DENTRO DA MIGRATION?" / "PRECISAMOS RODAR TODAS AS MIGRATIONS?" / "rodei, confere ai" / "passa os comandos da carga"
 Resultado: conferência só de leitura, com a chave pública, do estado do projeto. Achado: só a migração 1 (schema) tinha rodado; a 2 (RLS e permissões) e as 3 a 6 faltavam, e as tabelas estavam abertas ao anon (vazias, sem vazamento). Gerado um bloco único com as migrações 2 a 6 (supabase-restante-2-a-6.sql) e, depois que a usuária rodou, confirmado: o anon recebe "permission denied" em todas as tabelas e as colunas/tabelas novas (usar_ia, publico_descricao, uso_ia, telegram_codigos) existem. Faltam: desligar o cadastro público, trocar a chave secreta que vazou e rodar a carga. Passados os comandos da carga (variáveis só no terminal, Read-Host para a chave e a senha). Nenhuma chave foi usada ou gravada.
 ```
 
-### #57 — Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves
+### #73 — Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves
 **Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:00
 ```
 Mensagens do chat: "monta o p´romt pro claude codde" / "MONTA O PROMT PRO CLAUDE FAZER NO CHROME" / "MONTA O PROMT PRA RODAR NO CHROME"
 Resultado: três prompts prontos para colar. (1) Claude Code: aplicar as migrações com a CLI do Supabase, publicar as 6 funções com --use-api, conferir com a chave pública, carga e roteiro da P01; login, senha do banco e chaves ficam no terminal da usuária. (2) Claude in Chrome: colar o SQL do clipboard no SQL Editor e rodar, conferir as tabelas e desligar o cadastro público. (3) Claude in Chrome: desligar o cadastro público e trocar a chave secreta que vazou, em duas etapas com confirmação. Em todos: o agente nunca lê, copia ou repete chaves, senhas ou tokens, e para se algo não bater. O SQL vem do repositório (supabase/migrations), sem digitar nada à mão.
+```
+
+### #74 — Preparar a Vercel: prompt para o Claude in Chrome e conferência do repositório
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:20
+```
+Mensagens do chat: "prepara o vercel enquanto isso" / "monta o prompt pro claude in code"
+Resultado: conferido que frontend/vercel.json já traz o redirecionamento para o index.html e os cabeçalhos de segurança (CSP só com 'self' e *.supabase.co, HSTS, X-Frame-Options) e que o build não tem script inline, então a CSP não quebra o app. Montado o prompt para o Claude in Chrome criar o projeto na Vercel (raiz frontend, Vite, build npm run build, saída dist, só as duas variáveis públicas VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, sem nenhuma chave secreta) e devolver o endereço de produção. Depois do deploy: ORIGENS_PERMITIDAS e APP_URL das funções com esse endereço.
 ```
