@@ -6,10 +6,10 @@ Hackathon de Impacto Social: IA & Gestão de Projetos · Edição Piloto 2026 (1
 > O histórico de prompts está em [`docs/prompts.md`](docs/prompts.md).
 
 ## O problema
-A **Casa da Criança Marcelo Asfora** (Recife/PE, 120 crianças e adolescentes de 6 a 17 anos) perde recursos por falhas de processo, não por falta de mérito. Achar editais, conferir requisitos e certidões, escrever propostas e controlar prazos depende de uma única coordenadora, com cerca de 4 horas por semana. Nos dados: 2 de 6 propostas reprovadas, R$ 60 mil perdidos por certidão vencida na inscrição e uma prestação de contas entregue com atraso. Detalhes em [`docs/spec.md`](docs/spec.md).
+No cenário do desafio (perfil sintético criado pela organização do hackathon), a **Casa da Criança Marcelo Asfora** (Recife/PE, 120 crianças e adolescentes de 6 a 17 anos) perde recursos por falhas de processo, não por falta de mérito. Achar editais, conferir requisitos e certidões, escrever propostas e controlar prazos depende de uma única coordenadora, com cerca de 4 horas por semana. Nos dados sintéticos: 2 de 6 propostas reprovadas, R$ 60 mil perdidos por certidão vencida na inscrição e uma prestação de contas entregue com atraso. Detalhes em [`docs/spec.md`](docs/spec.md).
 
 ## A solução
-O **Capta Certo** diz à coordenadora, em minutos, **onde vale a pena se inscrever**, **o que precisa ser resolvido antes do prazo**, e entrega **um rascunho de proposta pronto para revisar**. Depois avisa dos prazos pelo Telegram e por e-mail.
+O **Capta Certo** diz à coordenadora, em minutos, **onde vale a pena se inscrever**, **o que precisa ser resolvido antes do prazo**, e entrega **um rascunho de proposta pronto para revisar**. Depois avisa dos prazos pelo Telegram (na demo; no produto final, WhatsApp) e por e-mail.
 
 ### Funcionalidades (telas)
 | Tela | O que faz |
@@ -86,6 +86,7 @@ Sobe um Supabase de mentira com os dados dos CSVs, só em memória, e o app apon
 - [Histórico de prompts](docs/prompts.md)
 - [Project Charter](docs/charter.md)
 - [Segurança](docs/seguranca.md)
+- [Custos](docs/custos.md): para manter, de ≈ R$ 1,50 a ≈ R$ 144 por mês, conforme o plano do Supabase
 
 ## Dados
 Somente dados sintéticos (LGPD). Nenhum dado real de beneficiários. O app mostra esse aviso em todas as telas e pede para não digitar nome de criança, de família ou de funcionário nos campos de texto livre.
