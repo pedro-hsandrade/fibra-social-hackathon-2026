@@ -13,6 +13,7 @@
 | 7 | 11:49 | João Marcelo | Claude Code | Foco no back-end: regras de orçamento, status, evidências e lembretes | `frontend/src/regras/` ganhou orcamento, status, evidencias e lembretes, com 29 testes (CA-34 a CA-45); 60 testes no total; build e lint passando |
 | 8 | 11:56 | João Marcelo | Claude Code | Commitar as regras e criar as migrações do Supabase (tabelas, RLS e permissões) | `supabase/migrations/` (schema e RLS) e 13 testes num Postgres em memória (PGlite): isolamento por organização, status só pelo servidor, anon sem acesso, sem envio duplicado; `.env.example` atualizado |
 | 9 | 12:01 | João Marcelo | Claude Code | Commitar as migrações, fazer a carga dos CSVs e reforçar a segurança | Migrações endurecidas (chaves compostas por organização, privilégios padrão fechados, limites), carga dos CSVs com travas e testada num Postgres em memória, cabeçalhos de segurança (`vercel.json`), login endurecido no config, `docs/seguranca.md`; 92 testes |
+| 10 | 12:09 | João Marcelo | Claude Code | Rascunho da proposta (modelo de texto) e barreiras para a IA | `rascunho.ts` (9 seções, [PREENCHER], fonte entre parênteses, nunca soma programas) e `rascunho-ia.ts` (prompt seguro e validação da resposta da IA: números inventados, frases proibidas, prompt injection); 22 testes novos (CA-27 a CA-33); 114 testes no total |
 
 ## Prompts completos
 
@@ -126,4 +127,10 @@ Mensagens do chat: "a ideia é a publica servir como saas ou como vercel" / "faz
 **Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 12:01
 ```
 Mensagens do chat: "faz o commit e segue com a carga dos CSVs" / "FOCO NA SEGURANÇA MAXIMA"
+```
+
+### #10 — Rascunho da proposta e barreiras da IA
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 12:09
+```
+Mensagens do chat: "faz o commit e BOTA NA MANY" (branch feat/backend enviada) / "segue com o rascunho TO CONFIANDO EM VC OK"
 ```
