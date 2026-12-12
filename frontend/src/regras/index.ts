@@ -4,6 +4,8 @@ export { lerCsv } from './carga.ts'
 export {
   agruparDuplicatas,
   normalizarDocumentos,
+  normalizarHistorico,
+  normalizarIndicadores,
   normalizarOportunidade,
   normalizarPerfil,
   parseAbrangencia,
@@ -20,3 +22,5 @@ export * from './evidencias.ts'
 export * from './status.ts'
 export * from './lembretes.ts'
 export * from './montar-carga.ts'
+export * from './rascunho.ts'
+export * from './rascunho-ia.ts'

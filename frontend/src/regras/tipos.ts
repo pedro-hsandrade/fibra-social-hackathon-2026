@@ -55,6 +55,10 @@ export interface PerfilOsc {
   areas: string[]
   registroCmdca: boolean
   orcamentoAnual: number | null
+  naturezaJuridica: string
+  publicoDescricao: string
+  ods: string[]
+  capacidadeAtendimento: number | null
 }
 
 export interface Documento {

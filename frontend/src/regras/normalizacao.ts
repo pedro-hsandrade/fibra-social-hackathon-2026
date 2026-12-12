@@ -120,6 +120,10 @@ export function normalizarPerfil(linhas: LinhaBruta[]): PerfilOsc {
     areas: parseAreas(campos.areas_atuacao),
     registroCmdca: normalizar(campos.registro_cmdca ?? '') === 'sim',
     orcamentoAnual: parseNumero(campos.orcamento_anual_aprox_brl),
+    naturezaJuridica: campos.natureza_juridica ?? '',
+    publicoDescricao: campos.publico ?? '',
+    ods: (campos.ods_relacionados ?? '').split(';').map((o) => o.trim()).filter(Boolean),
+    capacidadeAtendimento: parseNumero((campos.capacidade_atendimento ?? '').match(/\d+/)?.[0] ?? ''),
   }
 }
 
@@ -165,4 +169,45 @@ export function agruparDuplicatas(oportunidades: Oportunidade[]): {
   }
   principais.sort((a, b) => a.id.localeCompare(b.id))
   return { principais, duplicatas }
+}
+
+// Indicadores e histórico: vazio = "sem dado" (null), nunca zero.
+export interface IndicadorAtendimento {
+  ano: number
+  programa: string
+  criancasAtendidas: number | null
+  frequenciaMediaPct: number | null
+  melhoraDesempenhoEscolarPct: number | null
+}
+
+export interface ProjetoAnterior {
+  ano: number
+  projeto: string
+  financiador: string | null
+  valorBrl: number | null
+  resultado: string | null
+  criancasAtendidas: number | null
+}
+
+const textoOuNulo = (v: string | undefined) => ((v ?? '').trim() === '' ? null : (v as string).trim())
+
+export function normalizarIndicadores(linhas: LinhaBruta[]): IndicadorAtendimento[] {
+  return linhas.map((l) => ({
+    ano: Number(l.ano),
+    programa: (l.programa ?? '').trim(),
+    criancasAtendidas: parseNumero(l.criancas_atendidas),
+    frequenciaMediaPct: parseNumero(l.frequencia_media_pct),
+    melhoraDesempenhoEscolarPct: parseNumero(l.melhora_desempenho_escolar_pct),
+  }))
+}
+
+export function normalizarHistorico(linhas: LinhaBruta[]): ProjetoAnterior[] {
+  return linhas.map((l) => ({
+    ano: Number(l.ano),
+    projeto: (l.projeto ?? '').trim(),
+    financiador: textoOuNulo(l.financiador),
+    valorBrl: parseNumero(l.valor_brl),
+    resultado: textoOuNulo(l.resultado),
+    criancasAtendidas: parseNumero(l.criancas_atendidas),
+  }))
 }
