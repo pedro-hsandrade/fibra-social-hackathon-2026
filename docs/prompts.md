@@ -63,6 +63,10 @@
 | 72 | 15:00 | João Marcelo | Claude Code | Colocar o Supabase no ar: migrações, conferência do banco e comandos da carga | Ver o prompt completo |
 | 73 | 15:00 | João Marcelo | Claude Code | Prompts para o Claude Code e o Claude in Chrome aplicarem o banco e cuidarem das chaves | Ver o prompt completo |
 | 74 | 15:20 | João Marcelo | Claude Code | Preparar a Vercel: prompt para o Claude in Chrome e conferência do repositório | Ver o prompt completo |
+| 75 | 15:35 | João Marcelo | Claude Code | Carga dos dados e teste do login no Supabase real | Ver o prompt completo |
+| 76 | 15:50 | João Marcelo | Claude Code | Publicar as 6 Edge Functions e refazer o roteiro da P01 | Ver o prompt completo |
+| 77 | 16:00 | João Marcelo | Claude Code | Publicar o app na Vercel e liberar o endereço nas funções (CORS) | Ver o prompt completo |
+| 78 | 16:05 | João Marcelo | Claude Code | Testar login e rascunho no app publicado e mensagem ao Pedro sobre a chave da IA | Ver o prompt completo |
 
 ## Prompts completos
 
@@ -543,4 +547,32 @@ Resultado: três prompts prontos para colar. (1) Claude Code: aplicar as migraç
 ```
 Mensagens do chat: "prepara o vercel enquanto isso" / "monta o prompt pro claude in code"
 Resultado: conferido que frontend/vercel.json já traz o redirecionamento para o index.html e os cabeçalhos de segurança (CSP só com 'self' e *.supabase.co, HSTS, X-Frame-Options) e que o build não tem script inline, então a CSP não quebra o app. Montado o prompt para o Claude in Chrome criar o projeto na Vercel (raiz frontend, Vite, build npm run build, saída dist, só as duas variáveis públicas VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY, sem nenhuma chave secreta) e devolver o endereço de produção. Depois do deploy: ORIGENS_PERMITIDAS e APP_URL das funções com esse endereço.
+```
+
+### #75 — Carga dos dados e teste do login no Supabase real
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:35
+```
+Mensagens do chat: "ENTAO TESTA" / "RODA PORRA ... EU AUTORIZO" / "ONDE TA A CHAVE" / "roda na merda do powershell"
+Resultado: a chave secreta e a senha ficaram só no terminal (guardadas criptografadas para o usuário do Windows, fora do OneDrive, apagadas depois); a senha da conta de demonstração foi gerada aleatoriamente e guardada num arquivo local, sem ir ao chat. A primeira tentativa falhou porque a chave guardada era a publishable (401 "Invalid API key"); com a chave secreta certa a carga rodou: 1 organização, 1 membro, 1 perfil, 9 documentos, 18 oportunidades, 4 propostas, 8 evidências, 6 projetos do histórico, 9 indicadores e 1 configuração de avisos. Login do usuário de demonstração e RLS confirmados no Supabase real. Aviso registrado: a chave usada passou pelo chat e deve ser apagada no painel; a chave "default" antiga continua ativa por decisão da usuária.
+```
+
+### #76 — Publicar as 6 Edge Functions e refazer o roteiro da P01
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 15:50
+```
+Mensagens do chat: "monta o passo a passo das funções" (e os erros colados do terminal)
+Resultado: passo a passo com a CLI do Supabase 3.6.0 sem `link` (flag --remote=<ref>), segredos MODELO_IA, DATA_REFERENCIA e ORIGENS_PERMITIDAS (sem nenhuma chave sensível) e deploy com --use-api; --no-verify-jwt só em enviar-lembretes, enviar-resumo-semanal e telegram-webhook. Teste de risco aprovado: a CLI enviou junto os arquivos de frontend/src/regras, sem precisar copiá-los. As 6 funções publicadas; sem login respondem 401. Roteiro da P01 refeito no Supabase real: 13 passos ✔ e 2 avisos (a IA não escreveu seção por falta de ANTHROPIC_API_KEY; 10 [PREENCHER] esperados).
+```
+
+### #77 — Publicar o app na Vercel e liberar o endereço nas funções (CORS)
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 16:00
+```
+Mensagens do chat: "roda o prompt da vercel" / "passa o endereço do deploy" (e o erro de build colado)
+Resultado: sem o Claude in Chrome na sessão, a publicação foi pela CLI da Vercel (projeto fibra-social, time social-fiber, só as duas variáveis públicas VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY). O build falhou porque só a pasta frontend era enviada e as telas importam supabase/functions/_shared; corrigido na configuração do projeto (raiz frontend, incluindo arquivos de fora dela) e publicado a partir da raiz do repositório. Endereço de produção: https://fibra-social.vercel.app. ORIGENS_PERMITIDAS e APP_URL das funções atualizados com esse endereço; CORS conferido (origem do app aceita, site estranho recebe 403). Sem deploy automático (a conta da Vercel ainda não tem a conexão com o GitHub). Nenhuma chave secreta na Vercel.
+```
+
+### #78 — Testar login e rascunho no app publicado e mensagem ao Pedro sobre a chave da IA
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 16:05
+```
+Mensagens do chat: "testa o login e o rascunho no app publicado" / "manda o prompt da ia pro pedro" / "ela ia ficar local mesmo por enquanto, mas ja ta bom"
+Resultado: sem navegador na sessão, o fluxo foi reproduzido com a origem do app publicado: o pacote traz a URL e a chave públicas e nenhuma chave secreta (a sequência sb_secret_ achada é só código da biblioteca); login 200; o usuário vê as 4 propostas e as 18 oportunidades; gerar-rascunho com preflight 204 e chamada 200, 9 seções, aviso "Rascunho gerado sem IA", 10 [PREENCHER] e nenhum marcador de privacidade sobrando. Escrita a mensagem para o Pedro com o prompt fixo da IA (rascunho-ia.ts) e a pergunta de quem fornece a chave da Anthropic; decisão: a IA fica de fora por enquanto e a demonstração usa o modelo de texto. Não testada a tela em navegador nem a escrita real do Claude.
 ```
