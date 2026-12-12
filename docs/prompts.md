@@ -379,3 +379,10 @@ Resultado: a comparação mostrou que a spec do Pedro agora proíbe dado sensív
 Mensagens do chat: "compara a main com a feat/backend" / "faz o merge da main na feat/backend"
 Resultado: Conflitos só em `docs/spec.md` (ficou a versão do Pedro, que já tinha o TypeScript e mais) e `docs/prompts.md` (os dois históricos foram mantidos; os do João ganharam o prefixo J). Nenhum arquivo de código em conflito.
 ```
+
+### J17 — Roteiro de teste da P01
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 14:30
+```
+Mensagens do chat: "monta o roteiro de teste da P01" / "ara porra termina o rojeot fica nesse teste"
+Resultado: script frontend/scripts/roteiro-p01.ts (npm run roteiro:p01) que faz 15 passos contra o Supabase com a chave publicável e o login de um usuário comum, e um modo --completo (confirmando o host) que leva a P01 até "Pronta para envio"; guia em docs/roteiro-teste-p01.md. O script foi testado contra um servidor falso local; ainda não foi testado contra o Supabase real.
+```
