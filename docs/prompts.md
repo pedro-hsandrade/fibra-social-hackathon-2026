@@ -11,6 +11,7 @@
 | 5 | 11:26 | Manuela | Claude Code (Claude Sonnet 5.5) | Instalar React com TypeScript via Vite em `frontend/` e verificar as configurações | Sucesso: `npm install` sem vulnerabilidades; `npm run build`, `npm run lint` e servidor de desenvolvimento (HTTP 200) verificados |
 | 6 | 11:41 | João Marcelo | Claude Code | Sincronizar com a `main`, adotar TypeScript e criar o módulo de regras com testes | `frontend/src/regras/` (normalização, elegibilidade R-01 a R-09, Score, ações para destravar, resumo do dia) e 31 testes do gabarito e dos critérios CA-01 a CA-26; build, lint e testes passando |
 | 7 | 11:49 | João Marcelo | Claude Code | Foco no back-end: regras de orçamento, status, evidências e lembretes | `frontend/src/regras/` ganhou orcamento, status, evidencias e lembretes, com 29 testes (CA-34 a CA-45); 60 testes no total; build e lint passando |
+| 8 | 11:56 | João Marcelo | Claude Code | Commitar as regras e criar as migrações do Supabase (tabelas, RLS e permissões) | `supabase/migrations/` (schema e RLS) e 13 testes num Postgres em memória (PGlite): isolamento por organização, status só pelo servidor, anon sem acesso, sem envio duplicado; `.env.example` atualizado |
 
 ## Prompts completos
 
@@ -112,4 +113,10 @@ Contexto: respondia à proposta de (1) descartar a spec local desatualizada e tr
 **Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 11:49
 ```
 Mensagem do chat: "a gnt vai focar no back"
+```
+
+### #8 — Commitar as regras e criar as migrações do Supabase
+**Ferramenta:** Claude Code · **Autor:** João Marcelo · **Hora:** 11:56
+```
+Mensagens do chat: "a ideia é a publica servir como saas ou como vercel" / "faz o commit e segue com as migrações" / link do painel da organização no Supabase
 ```
