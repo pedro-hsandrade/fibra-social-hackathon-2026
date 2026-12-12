@@ -44,6 +44,7 @@
 | 38 | 14:30 | João Marcelo | Claude Code | Roteiro de teste da P01 contra o Supabase | Ver o prompt completo |
 | 39 | 14:28 | João Marcelo | Claude Code | Regra do painel "Prazos e propostas" (CA-42, CA-45, CA-38) | Ver o prompt completo |
 | 40 | 14:33 | Manuela | Claude Code (Claude Sonnet 5.5) | Usar Sass no CSS da aplicação, a partir do `telas.html`, e ligar as telas ao banco com base no backend existente | Sucesso: front em React com CSS em Sass (`frontend/src/styles/`), 7 telas (Login, Hoje com filtros, Destravar, Propostas, Rascunho, Avisos, Perfil) ligadas ao Supabase (RLS e Edge Functions); testado contra um Supabase simulado, resumo bate com o gabarito; sem commit e sem push |
+| 41 | 14:57 | Manuela | Claude Code (Claude Sonnet 5.5) | Transformar o servidor de teste simulado em `npm run dev:simulado` (sem substituir o `npm run dev`) | Sucesso: `frontend/scripts/simulado.ts` sobe um Supabase simulado (dados dos CSVs, em memória) e o Vite apontando para ele; login, Destravar, rascunho e mudança de status testados no Chrome |
 
 ## Prompts completos
 
@@ -387,4 +388,10 @@ Resultado: `frontend/src/regras/painel.ts` (`montarPainel`): função pura que d
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 14:33
 ```
 Baseado no design do arquivo telas.html, utilize a tecnologia de sass para o css da aplicação. Analise os arquivos que já temos de backend e utilize estas informações para compor e vincular as telas para que interajam com o banco de dados. Caso tenha alguma dúvida pode perguntar.
+```
+
+### #41 — Comando npm run dev:simulado
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 14:57
+```
+sim, transforme em npm run dev:simulado, esse comando sobrescreve o normal?
 ```
