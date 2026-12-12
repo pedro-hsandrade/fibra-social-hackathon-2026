@@ -59,6 +59,7 @@
 | 53 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Entender o pedido de registro de prompts | Explicação das regras do `prompts.md` e das fases do OpenSpec |
 | 54 | | Ana Beatriz | Claude Code (Claude Opus 5.5) | Atualizar o `docs/prompts.md` com estes prompts | Prompts #41 a #54 registrados |
 | 55 | 14:57 | Manuela | Claude Code (Claude Sonnet 5.5) | Transformar o servidor de teste simulado em `npm run dev:simulado` (sem substituir o `npm run dev`) | Sucesso: `frontend/scripts/simulado.ts` sobe um Supabase simulado (dados dos CSVs, em memória) e o Vite apontando para ele; login, Destravar, rascunho e mudança de status testados no Chrome |
+| 56 | 15:01 | Manuela | Claude Code (Claude Sonnet 5.5) | Atualizar o README com as funcionalidades e os comandos para executar o programa | Sucesso: `README.md` com problema, solução, tabela das 7 telas, modo simulado e modo com Supabase, comandos do `frontend/` e limitações; `frontend/README.md` trocado pelo resumo com link |
 
 ## Prompts completos
 
@@ -512,4 +513,10 @@ Me mostre antes de escrever.
 **Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 14:57
 ```
 sim, transforme em npm run dev:simulado, esse comando sobrescreve o normal?
+```
+
+### #56 — README com funcionalidades e comandos
+**Ferramenta:** Claude Code (Claude Sonnet 5.5) · **Autor:** Manuela · **Hora:** 15:01
+```
+atualiza o readme da aplicação com as funcionalidades e os comandos necessários para a execução do programa.
 ```
