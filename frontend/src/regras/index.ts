@@ -15,3 +15,7 @@ export {
 export { analisarOportunidade, extrairExigencias } from './elegibilidade'
 export { calcularScore, faixaDoScore } from './score'
 export { acoesParaDestravar, ordenarRecomendadas, resumoDoDia } from './relatorio'
+export * from './orcamento'
+export * from './evidencias'
+export * from './status'
+export * from './lembretes'

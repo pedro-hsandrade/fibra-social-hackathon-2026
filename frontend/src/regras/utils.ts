@@ -38,7 +38,7 @@ export function anoDe(iso: string): number {
 }
 
 export function formatarReais(valor: number): string {
-  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ')
 }
 
 export function arredondar(n: number): number {
